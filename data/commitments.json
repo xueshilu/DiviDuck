@@ -1,0 +1,443 @@
+{
+  "601398.SH": {
+    "thscode": "601398.SH",
+    "code": "601398",
+    "name": "工商银行",
+    "industry": "银行",
+    "exchange": "SH",
+    "has_amount_commitment": false,
+    "amount_commitment_text": "无固定最低每股派息金额承诺",
+    "has_ratio_commitment": true,
+    "ratio_commitment_label": "≥10%（规划底线）",
+    "ratio_commitment_pct": 10,
+    "ratio_commitment_type": "三年股东回报规划底线",
+    "commitment_period": "2026–2028年度",
+    "strength_badge": "规划≥10% · 近年实派≥30%",
+    "strength_level": "medium",
+    "actual_2025_payout": "约30.01%（1,105.93亿元；按普通股口径约31%）",
+    "frequency": "一年两次（2024年起常态化实施中期+末期分红）",
+    "clause_summary": "除资本充足率低于监管要求等特殊情况外，每一年度以现金方式分配的利润不少于该会计年度集团口径下归属于本行股东净利润的10%。另据2025年估值提升计划，近年实际分红比例均不低于30%，近三年（2023-2025）累计现金分红3,295.69亿元。",
+    "sources": [
+      {
+        "title": "中国工商银行股份有限公司未来三年(2026年-2028年)股东回报规划",
+        "date": "2026-09-07",
+        "url": "https://data.eastmoney.com/notices/detail/601398/AN202609061829079157.html",
+        "tag": "三年规划"
+      },
+      {
+        "title": "工商银行估值提升暨提质增效重回报计划",
+        "date": "2025-03-29",
+        "url": "https://data.eastmoney.com/notices/detail/601398/AN202503281648747183.html",
+        "tag": "重回报计划"
+      },
+      {
+        "title": "工商银行2025年度利润分配方案公告",
+        "date": "2026-03-28",
+        "url": "https://data.eastmoney.com/notices/detail/601398/AN202603271820813798.html",
+        "tag": "年度分配"
+      }
+    ]
+  },
+  "600600.SH": {
+    "thscode": "600600.SH",
+    "code": "600600",
+    "name": "青岛啤酒",
+    "industry": "食品饮料",
+    "exchange": "SH",
+    "has_amount_commitment": false,
+    "amount_commitment_text": "无固定最低每股派息金额承诺",
+    "has_ratio_commitment": true,
+    "ratio_commitment_label": "≥30%（章程底线）",
+    "ratio_commitment_pct": 30,
+    "ratio_commitment_type": "公司章程法定底线",
+    "commitment_period": "长期有效（现行章程）",
+    "strength_badge": "章程≥30%",
+    "strength_level": "medium",
+    "actual_2025_payout": "69.87%（32.06亿元；2024年69.07%）",
+    "frequency": "年度分红为主（2026年中期未分配）",
+    "clause_summary": "公司现金股利政策目标为稳定增长股利。在当年盈利且累计未分配利润为正的前提下应当现金分红，年度利润分配预案中以现金方式分配的利润不低于当年实现可分配利润的30%。《2026年度“提质增效重回报”行动方案》提出合理提高分红水平，但注明不构成实质承诺。",
+    "sources": [
+      {
+        "title": "青岛啤酒股份有限公司章程（第一百三十七条）",
+        "date": "2026-06-27",
+        "url": "https://data.eastmoney.com/notices/detail/600600/AN202606261824809900.html",
+        "tag": "公司章程"
+      },
+      {
+        "title": "关于2026年度“提质增效重回报”行动方案的公告",
+        "date": "2026-04-28",
+        "url": "https://data.eastmoney.com/notices/detail/600600/AN202604271821619315.html",
+        "tag": "重回报方案"
+      },
+      {
+        "title": "关于2025年度利润分配预案的公告",
+        "date": "2026-03-27",
+        "url": "https://data.eastmoney.com/notices/detail/600600/AN202603261820773195.html",
+        "tag": "年度分配"
+      }
+    ]
+  },
+  "601899.SH": {
+    "thscode": "601899.SH",
+    "code": "601899",
+    "name": "紫金矿业",
+    "industry": "有色金属",
+    "exchange": "SH",
+    "has_amount_commitment": true,
+    "amount_commitment_text": "2026中期承诺每10股不少于3.80元（已实派4.20元超额兑现）",
+    "has_ratio_commitment": true,
+    "ratio_commitment_label": "≥35%（三年规划上调）",
+    "ratio_commitment_pct": 35,
+    "ratio_commitment_type": "三年股东分红回报规划硬目标",
+    "commitment_period": "2026–2028年度",
+    "strength_badge": "35%+金额下限",
+    "strength_level": "strong",
+    "actual_2025_payout": "31%（现金159.51亿元；含回购33%）",
+    "frequency": "一年两次（中期+年度，每年至少一次）",
+    "clause_summary": "2026-2028年度以现金方式累计分配的利润原则上不少于三年累计实现可供分配利润的35%（较2023-2025年30%底线上调5个百分点）。此外，2026年3月公告明确2026年中期每10股派现不少于3.80元（含税），实际2026中期已每10股派4.20元（总额111.36亿元）超额兑现。",
+    "sources": [
+      {
+        "title": "紫金矿业集团股份有限公司未来三年(2026-2028年度)股东分红回报规划",
+        "date": "2026-04-22",
+        "url": "https://data.eastmoney.com/notices/detail/601899/AN202604211821393156.html",
+        "tag": "三年规划"
+      },
+      {
+        "title": "紫金矿业集团股份有限公司2025年度利润分配方案公告（含2026中期≥3.8元下限）",
+        "date": "2026-03-21",
+        "url": "https://data.eastmoney.com/notices/detail/601899/AN202603201820676023.html",
+        "tag": "金额下限"
+      },
+      {
+        "title": "紫金矿业集团股份有限公司2026年中期利润分配方案公告（实派4.20元）",
+        "date": "2026-07-11",
+        "url": "https://data.eastmoney.com/notices/detail/601899/AN202607101826879020.html",
+        "tag": "兑现公告"
+      }
+    ]
+  },
+  "600452.SH": {
+    "thscode": "600452.SH",
+    "code": "600452",
+    "name": "涪陵电力",
+    "industry": "公用事业",
+    "exchange": "SH",
+    "has_amount_commitment": false,
+    "amount_commitment_text": "无固定最低每股派息金额承诺",
+    "has_ratio_commitment": true,
+    "ratio_commitment_label": "单年≥10% / 三年累计≥30%（章程）",
+    "ratio_commitment_pct": 30,
+    "ratio_commitment_type": "公司章程法定底线",
+    "commitment_period": "长期有效（现行章程）",
+    "strength_badge": "章程≥30%",
+    "strength_level": "medium",
+    "actual_2025_payout": "40.24%（1.58亿元；近三年累计4.79亿元，占年均净利100.22%）",
+    "frequency": "一年两次（2024年起常态化实施中期/三季+年度分红）",
+    "clause_summary": "《公司章程》第一百六十七条规定：每年现金分红不低于当年可分配利润的10%，且最近三年累计现金分红不少于最近三年年均可分配利润的30%；按发展阶段实施差异化现金分红占比（成熟期无重大支出≥80%，有重大支出≥40%，成长期有重大支出≥20%）。2026年中期已实施10派0.35元。",
+    "sources": [
+      {
+        "title": "重庆涪陵电力实业股份有限公司章程（第一百六十七条）",
+        "date": "2025-10-24",
+        "url": "https://data.eastmoney.com/notices/detail/600452/AN202510231767701331.html",
+        "tag": "公司章程"
+      },
+      {
+        "title": "涪陵电力关于2025年度利润分配预案及2026年中期分红方案的公告",
+        "date": "2026-04-17",
+        "url": "https://data.eastmoney.com/notices/detail/600452/AN202604161821272560.html",
+        "tag": "年度+中期"
+      },
+      {
+        "title": "涪陵电力关于2026年中期利润分配方案的公告",
+        "date": "2026-08-21",
+        "url": "https://data.eastmoney.com/notices/detail/600452/AN202608201828207890.html",
+        "tag": "中期实施"
+      }
+    ]
+  },
+  "600938.SH": {
+    "thscode": "600938.SH",
+    "code": "600938",
+    "name": "中国海油",
+    "industry": "石油石化",
+    "exchange": "SH",
+    "has_amount_commitment": false,
+    "amount_commitment_text": "2025-2027取消绝对值保底（2022-2024曾承诺每股≥0.70港元），转为45%比例承诺",
+    "has_ratio_commitment": true,
+    "ratio_commitment_label": "≥45%（明确三年承诺）",
+    "ratio_commitment_pct": 45,
+    "ratio_commitment_type": "三年股息政策明确承诺",
+    "commitment_period": "2025–2027年度",
+    "strength_badge": "45%硬承诺",
+    "strength_level": "strong",
+    "actual_2025_payout": "45.0%（全年派息608.38亿港元，精准兑现）",
+    "frequency": "一年两次（中期+末期，港元宣派、A股折算人民币派发）",
+    "clause_summary": "在各年度建议股息获股东大会批准的前提下，明确承诺2025年-2027年全年股息支付率不低于45%（较2022-2024年40%提高5个百分点），并坚持每年两次现金派息。2025年度实际股息支付率达45.0%，2026年中期已派发每股0.94港元（A股折合每10股派8.1324元）。",
+    "sources": [
+      {
+        "title": "中国海洋石油有限公司关于2026年度“提质增效重回报”2.0行动方案的公告",
+        "date": "2026-10-31",
+        "url": "https://data.eastmoney.com/notices/detail/600938/AN202610301831241532.html",
+        "tag": "明确承诺"
+      },
+      {
+        "title": "中国海洋石油有限公司2025年末期股息分配方案的公告",
+        "date": "2026-03-27",
+        "url": "https://data.eastmoney.com/notices/detail/600938/AN202603261820773095.html",
+        "tag": "45%兑现"
+      },
+      {
+        "title": "中国海洋石油有限公司2026年中期股息分配方案的公告",
+        "date": "2026-08-27",
+        "url": "https://data.eastmoney.com/notices/detail/600938/AN202608261828491080.html",
+        "tag": "2026中期"
+      }
+    ]
+  },
+  "000895.SZ": {
+    "thscode": "000895.SZ",
+    "code": "000895",
+    "name": "双汇发展",
+    "industry": "食品饮料",
+    "exchange": "SZ",
+    "has_amount_commitment": false,
+    "amount_commitment_text": "无固定最低每股派息金额承诺",
+    "has_ratio_commitment": true,
+    "ratio_commitment_label": "≥30%（章程底线）/ 成熟期≥80%",
+    "ratio_commitment_pct": 30,
+    "ratio_commitment_type": "公司章程法定底线",
+    "commitment_period": "长期有效（2026年11月修订章程）",
+    "strength_badge": "章程≥30% · 成熟期≥80%",
+    "strength_level": "medium",
+    "actual_2025_payout": "98.42%（全年50.24亿元；2026中期未分配）",
+    "frequency": "年度必分，往年常辅以中期分红（2026中期因冻品储备占压资金暂停一次）",
+    "clause_summary": "《公司章程（2026年11月）》第一百六十四条规定：每年以现金方式分配的利润应当不少于当年实现可分配利润的30%；成熟期且无重大资金支出安排时，现金分红在本次利润分配中占比最低达80%（有重大支出≥40%）。2025年实际分红率高达98.42%；2026年8月29日半年报决议2026中期不派息（因低猪价淡储冻品阶段性占压经营资金）。",
+    "sources": [
+      {
+        "title": "双汇发展：公司章程(2026年11月)（第一百六十四条）",
+        "date": "2026-12-01",
+        "url": "https://data.eastmoney.com/notices/detail/000895/AN202611301832211817.html",
+        "tag": "公司章程"
+      },
+      {
+        "title": "双汇发展：关于2025年度利润分配方案的公告（分红率98.42%）",
+        "date": "2026-03-25",
+        "url": "https://data.eastmoney.com/notices/detail/000895/AN202603241820725651.html",
+        "tag": "年度分配"
+      },
+      {
+        "title": "双汇发展：关于提请股东会授权董事会制定并执行2026年中期分红方案的公告",
+        "date": "2026-03-25",
+        "url": "https://data.eastmoney.com/notices/detail/000895/AN202603241820725648.html",
+        "tag": "中期授权"
+      }
+    ]
+  },
+  "000933.SZ": {
+    "thscode": "000933.SZ",
+    "code": "000933",
+    "name": "神火股份",
+    "industry": "有色金属",
+    "exchange": "SZ",
+    "has_amount_commitment": false,
+    "amount_commitment_text": "无固定最低每股派息金额承诺",
+    "has_ratio_commitment": true,
+    "ratio_commitment_label": "≥30%（激励考核硬约束）/ 章程≥10%",
+    "ratio_commitment_pct": 30,
+    "ratio_commitment_type": "股权激励业绩考核绑定 + 章程底线",
+    "commitment_period": "2026–2028年度（激励考核期）",
+    "strength_badge": "激励考核≥30%",
+    "strength_level": "strong",
+    "actual_2025_payout": "44.61%（现金17.87亿元；含回购合计50.98%）",
+    "frequency": "年度分红为主，2024年曾实施三季报中期分红",
+    "clause_summary": "《公司章程》第一百六十九条规定当年现金分红不少于可分配利润的10%（成熟期无重大支出占比≥80%）；此外《2026年限制性股票激励计划》明确将2026-2028年度每年现金分红比例（含现金回购并注销）不低于30%设为解除限售核心考核条件。2025年度实派17.87亿元（44.61%），含回购占比达50.98%。",
+    "sources": [
+      {
+        "title": "河南神火煤电股份有限公司关于2026年限制性股票激励计划首次授予登记完成的公告",
+        "date": "2026-11-11",
+        "url": "https://data.eastmoney.com/notices/detail/000933/AN202611101831589153.html",
+        "tag": "激励考核≥30%"
+      },
+      {
+        "title": "河南神火煤电股份有限公司章程(2025年9月30日)（第一百六十九条）",
+        "date": "2025-10-09",
+        "url": "https://data.eastmoney.com/notices/detail/000933/AN202510081758293193.html",
+        "tag": "公司章程"
+      },
+      {
+        "title": "关于2025年度利润分配预案的公告（现金44.61%/含回购50.98%）",
+        "date": "2026-03-24",
+        "url": "https://data.eastmoney.com/notices/detail/000933/AN202603231820706024.html",
+        "tag": "年度分配"
+      },
+      {
+        "title": "关于“质量回报双提升”行动方案的进展公告",
+        "date": "2026-03-24",
+        "url": "https://data.eastmoney.com/notices/detail/000933/AN202603231820705997.html",
+        "tag": "重回报进展"
+      }
+    ]
+  },
+  "600887.SH": {
+    "thscode": "600887.SH",
+    "code": "600887",
+    "name": "伊利股份",
+    "industry": "食品饮料",
+    "exchange": "SH",
+    "has_amount_commitment": true,
+    "amount_commitment_text": "2025–2027每年度每股派现不低于1.22元（含税）（2025已实派1.38元超额兑现）",
+    "has_ratio_commitment": true,
+    "ratio_commitment_label": "≥75% + 每股≥1.22元（双保底）",
+    "ratio_commitment_pct": 75,
+    "ratio_commitment_type": "三年股东回报规划双底线硬承诺",
+    "commitment_period": "2025–2027年度",
+    "strength_badge": "75%+1.22元双保底",
+    "strength_level": "strong",
+    "actual_2025_payout": "75.48%（现金87.29亿元，每股1.38元；含回购77.63%）",
+    "frequency": "一年两次（年度+三季报中期分红；2026中期10派4.20元刚于2026-12-16除息）",
+    "clause_summary": "《未来三年（2025-2027年）股东回报规划》明确承诺：2025-2027年度每年度现金分红总额占当年归母净利润的比例不低于75%，且每股派发现金红利金额不低于2024年度的1.22元（含税）。2025年度实际分红率75.48%、每股派1.38元（超额兑现），2026中期已再派每股0.42元。",
+    "sources": [
+      {
+        "title": "未来三年(2025-2027年)股东回报规划暨“提质增效重回报”行动方案公告",
+        "date": "2025-11-18",
+        "url": "https://data.eastmoney.com/notices/detail/600887/AN202511171783063144.html",
+        "tag": "双保底承诺"
+      },
+      {
+        "title": "关于2025年度利润分配预案的公告（全年分红率75.48%）",
+        "date": "2026-04-30",
+        "url": "https://data.eastmoney.com/notices/detail/600887/AN202604291821755624.html",
+        "tag": "年度兑现"
+      },
+      {
+        "title": "关于2026年中期利润分配预案的公告（10派4.20元）",
+        "date": "2026-10-30",
+        "url": "https://data.eastmoney.com/notices/detail/600887/AN202610291831182300.html",
+        "tag": "2026中期"
+      }
+    ]
+  },
+  "601318.SH": {
+    "thscode": "601318.SH",
+    "code": "601318",
+    "name": "中国平安",
+    "industry": "非银金融",
+    "exchange": "SH",
+    "has_amount_commitment": false,
+    "amount_commitment_text": "无固定最低每股派息金额承诺（2011-2025连续15年派息增长，累计超4,000亿元）",
+    "has_ratio_commitment": true,
+    "ratio_commitment_label": "20%–50%（三年规划）/ 三年累计≥30%（章程）",
+    "ratio_commitment_pct": 20,
+    "ratio_commitment_type": "三年股东回报规划 + 章程底线",
+    "commitment_period": "2024–2026年度",
+    "strength_badge": "规划20%-50% · 15年连增",
+    "strength_level": "medium",
+    "actual_2025_payout": "约36.27%（全年派现488.91亿元，每股2.70元）",
+    "frequency": "一年两次（中期+末期；2026中期已派0.98元/股）",
+    "clause_summary": "《未来三年股东回报规划（2024-2026年度）》明确：在符合偿付能力充足率前提下，每年分红金额原则上为上年度经审计归母净利润的20%–50%；《公司章程》同时规定最近三年累计现金分红不少于最近三年年均可分配利润的30%。2025年实派488.91亿元（每股2.70元），2026中期续增至每股0.98元。",
+    "sources": [
+      {
+        "title": "中国平安未来三年股东回报规划(2024-2026年度)",
+        "date": "2024-03-22",
+        "url": "https://data.eastmoney.com/notices/detail/601318/AN202403211627467295.html",
+        "tag": "三年规划"
+      },
+      {
+        "title": "中国平安公司章程（2026年5月核准版）",
+        "date": "2026-05-15",
+        "url": "https://data.eastmoney.com/notices/detail/601318/AN202605141822320570.html",
+        "tag": "公司章程"
+      },
+      {
+        "title": "中国平安2025年年度利润分配方案公告（全年488.91亿元）",
+        "date": "2026-03-27",
+        "url": "https://data.eastmoney.com/notices/detail/601318/AN202603261820776819.html",
+        "tag": "年度分配"
+      },
+      {
+        "title": "2026年中期投资者保护工作报告暨“提质增效重回报”执行情况报告",
+        "date": "2026-08-21",
+        "url": "https://data.eastmoney.com/notices/detail/601318/AN202608201828215997.html",
+        "tag": "2026中期"
+      }
+    ]
+  },
+  "001286.SZ": {
+    "thscode": "001286.SZ",
+    "code": "001286",
+    "name": "陕西能源",
+    "industry": "公用事业",
+    "exchange": "SZ",
+    "has_amount_commitment": false,
+    "amount_commitment_text": "无固定最低每股派息金额承诺",
+    "has_ratio_commitment": true,
+    "ratio_commitment_label": "≥30%（章程底线，含子公司同步≥30%）",
+    "ratio_commitment_pct": 30,
+    "ratio_commitment_type": "公司章程法定底线",
+    "commitment_period": "长期有效（2026年8月修订章程）",
+    "strength_badge": "章程≥30% · 25年实派51%",
+    "strength_level": "medium",
+    "actual_2025_payout": "51.09%（15.375亿元；近三年累计44.25亿元）",
+    "frequency": "年度分红为主，2024年曾实施三季报分红",
+    "clause_summary": "《公司章程（2026年8月）》明确现金股利政策目标为稳定增长股利：未来12个月无重大资金支出安排时，每年年度及中期以现金方式累计分配的利润不少于当年可分配利润的30%（且全资、控股子公司亦不少于30%）；成熟期无重大支出占比最低80%。2025年度实派15.375亿元，分红率51.09%。",
+    "sources": [
+      {
+        "title": "陕西能源：公司章程(2026年8月)",
+        "date": "2026-08-21",
+        "url": "https://data.eastmoney.com/notices/detail/001286/AN202608201828210440.html",
+        "tag": "公司章程"
+      },
+      {
+        "title": "关于公司2025年度利润分配预案的公告（分红率51.09%）",
+        "date": "2026-04-21",
+        "url": "https://data.eastmoney.com/notices/detail/001286/AN202604201821344420.html",
+        "tag": "年度分配"
+      },
+      {
+        "title": "关于“质量回报双提升”行动方案的进展公告",
+        "date": "2026-08-21",
+        "url": "https://data.eastmoney.com/notices/detail/001286/AN202608201828210282.html",
+        "tag": "重回报进展"
+      }
+    ]
+  },
+  "600916.SH": {
+    "thscode": "600916.SH",
+    "code": "600916",
+    "name": "中国黄金",
+    "industry": "黄金珠宝",
+    "exchange": "SH",
+    "has_amount_commitment": false,
+    "amount_commitment_text": "无固定最低每股派息金额承诺",
+    "has_ratio_commitment": true,
+    "ratio_commitment_label": "单年≥10% / 三年累计≥30%（章程）",
+    "ratio_commitment_pct": 30,
+    "ratio_commitment_type": "公司章程法定底线",
+    "commitment_period": "长期有效（2026年8月修订章程）",
+    "strength_badge": "章程≥30% · 25年实派90%",
+    "strength_level": "medium",
+    "actual_2025_payout": "90.27%（2.49亿元；2026中期派现1.55亿元占55.32%）",
+    "frequency": "2026年起升级为一年两次（年度+中期分红）",
+    "clause_summary": "《公司章程》规定在具备现金分红条件下，每年现金分红不少于当年实现可分配利润的10%，且最近三年累计现金分红不少于最近三年年均可分配利润的30%。近年实际分红率远超底线，2025年度分红率达90.27%，2026年首次落地中期分红（10派0.92元，占比55.32%）。",
+    "sources": [
+      {
+        "title": "《中国黄金集团黄金珠宝股份有限公司公司章程》",
+        "date": "2026-08-31",
+        "url": "https://data.eastmoney.com/notices/detail/600916/AN202608301828733983.html",
+        "tag": "公司章程"
+      },
+      {
+        "title": "关于2025年度利润分配预案及授权2026年度中期分红方案的公告",
+        "date": "2026-04-29",
+        "url": "https://data.eastmoney.com/notices/detail/600916/AN202604281821709851.html",
+        "tag": "年度+授权"
+      },
+      {
+        "title": "关于2026年度中期分红方案的公告（10派0.92元）",
+        "date": "2026-08-31",
+        "url": "https://data.eastmoney.com/notices/detail/600916/AN202608301828734457.html",
+        "tag": "2026中期"
+      }
+    ]
+  }
+}

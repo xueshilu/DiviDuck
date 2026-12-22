@@ -1,0 +1,2553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A股核心红利资产实时监控与分红承诺核验看板</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-faint: #64748b;
+      --navy: #0f294a;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --up: #dc2626;
+      --up-soft: #fef2f2;
+      --down: #059669;
+      --down-soft: #ecfdf5;
+      --flat: #64748b;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 13px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0f294a 0%, #1d4ed8 100%);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17.5px;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      max-width: 680px;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--down);
+      flex-shrink: 0;
+    }
+
+    .dot.warn { background: #d97706; }
+    .dot.live { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+    .dot.err { background: var(--up); }
+
+    .countdown-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .ring-svg {
+      width: 17px;
+      height: 17px;
+      transform: rotate(-90deg);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: var(--surface-subtle); border-color: #94a3b8; }
+    .btn:disabled { opacity: 0.65; cursor: wait; }
+    .btn.primary {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+    .btn.primary:hover { background: #173c6a; }
+    .btn.secondary {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1e40af;
+    }
+    .btn.secondary:hover { background: #dbeafe; }
+    .btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .unread-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--up);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Toast */
+    .toast-bar {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 60;
+      background: #0f294a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
+      font-size: 13px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      max-width: 440px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 24px 56px;
+    }
+
+    .api-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 15px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #fde68a;
+      background: #fffbeb;
+      color: #78350f;
+      font-size: 12.5px;
+    }
+
+    .api-banner.ok {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+      color: #14532d;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 17px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-faint);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-value {
+      font-size: 23px;
+      font-weight: 700;
+      margin: 5px 0 3px;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Update Discovery Panel */
+    .updates-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .updates-header {
+      padding: 13px 18px;
+      background: linear-gradient(90deg, #f8fafc 0%, #eff6ff 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .updates-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .updates-title h2 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .updates-toolbar {
+      padding: 10px 18px;
+      border-bottom: 1px solid #f1f5f9;
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .updates-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .update-item {
+      padding: 11px 18px;
+      border-bottom: 1px solid #f1f5f9;
+      display: grid;
+      grid-template-columns: 112px 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .update-item:last-child { border-bottom: none; }
+    .update-item.is-live-unread { background: #fff7ed; }
+
+    .update-badges {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: flex-start;
+    }
+
+    .badge-live {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .badge-recent {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
+    .update-main-title {
+      font-weight: 600;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .update-meta {
+      font-size: 12px;
+      color: var(--text-faint);
+      margin-top: 2px;
+    }
+
+    .update-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    /* Section Header */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 24px 0 14px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .section-badge {
+      font-size: 11.5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--navy);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    /* Stock Cards Grid */
+    .stock-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .stock-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 17px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.45s ease;
+    }
+
+    .stock-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .stock-card.pulse-up { background-color: #fff5f5; }
+    .stock-card.pulse-down { background-color: #f0fdf9; }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .stock-title {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stock-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stock-code {
+      font-size: 12.5px;
+      color: var(--text-faint);
+      font-weight: 600;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 5px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .pill-industry { background: #f1f5f9; color: #334155; border-color: #e2e8f0; }
+    .pill-strong { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .pill-medium { background: #f8fafc; color: #475569; border-color: #cbd5e1; }
+    .pill-new { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+
+    .yield-chip {
+      text-align: right;
+      flex-shrink: 0;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+
+    .yield-chip-label {
+      font-size: 10.5px;
+      color: var(--text-faint);
+      display: block;
+    }
+
+    .yield-chip-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    /* Price Block */
+    .price-block {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .price-main {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .price-now {
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .price-chg {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .is-up { color: var(--up); }
+    .bg-up { background: var(--up-soft); color: var(--up); }
+    .is-down { color: var(--down); }
+    .bg-down { background: var(--down-soft); color: var(--down); }
+    .is-flat { color: var(--flat); }
+    .bg-flat { background: #f1f5f9; color: var(--flat); }
+
+    .range-wrap { min-width: 114px; text-align: right; }
+    .range-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-faint); margin-bottom: 4px; }
+    .range-track { position: relative; height: 6px; background: #e2e8f0; border-radius: 999px; }
+    .range-dot {
+      position: absolute; top: 50%; width: 10px; height: 10px; border-radius: 50%;
+      background: var(--navy); border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      transform: translate(-50%, -50%);
+    }
+
+    .mini-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; font-size: 12px; }
+    .mini-metric { background: var(--surface-subtle); padding: 6px 8px; border-radius: 8px; }
+    .mini-metric .k { display: block; font-size: 11px; color: var(--text-faint); }
+    .mini-metric .v { font-weight: 600; color: var(--text); }
+
+    .div-summary-box {
+      display: grid;
+      grid-template-columns: 1fr 122px;
+      gap: 12px;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .div-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; font-size: 12px; }
+    .div-stats .k { color: var(--text-faint); font-size: 11px; display: block; }
+    .div-stats .v { font-weight: 700; color: var(--navy); }
+
+    .bars-wrap { display: flex; flex-direction: column; gap: 4px; }
+    .bars-title { font-size: 10.5px; color: var(--text-faint); text-align: center; }
+
+    .commit-box {
+      border: 1px solid #e2e8f0;
+      border-left: 3px solid var(--primary);
+      background: #fcfdff;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .commit-row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .commit-row .ck { color: var(--text-faint); flex-shrink: 0; }
+    .commit-row .cv { font-weight: 600; color: var(--text); text-align: right; }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 4px;
+      font-size: 12px;
+    }
+
+    .link-btn {
+      background: none; border: none; padding: 0; color: var(--primary);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .link-btn:hover { text-decoration: underline; }
+
+    /* Tables */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .filter-toolbar {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .filter-pill {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .filter-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .filter-pill.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+    .filter-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 12.5px; }
+
+    select {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 14px; border-bottom: 1px solid #f1f5f9; text-align: left; vertical-align: top; }
+    th {
+      background: #f8fafc; color: var(--text-muted); font-weight: 600;
+      font-size: 12px; white-space: nowrap; border-bottom: 1px solid var(--border);
+    }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { color: var(--navy); background: #f1f5f9; }
+    th.right, td.right { text-align: right; }
+    tbody tr:hover { background: #f8fafc; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .status-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-impl { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .badge-pre { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .badge-none { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+
+    .source-list { display: flex; flex-direction: column; gap: 6px; min-width: 260px; }
+    .source-item { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; line-height: 1.4; }
+    .source-tag {
+      flex-shrink: 0; font-size: 10.5px; font-weight: 600; padding: 1px 6px;
+      border-radius: 4px; background: #eef2ff; color: #3730a3; margin-top: 2px;
+    }
+    .source-tag.dyn { background: #ecfdf5; color: #047857; }
+    .note-text { font-size: 11.5px; color: var(--text-faint); margin-top: 3px; }
+
+    .footer-note {
+      margin-top: 28px;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    @media (max-width: 1120px) {
+      .stock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 768px) {
+      .topbar-inner { padding: 11px 14px; gap: 10px; }
+      .container { padding: 14px 12px 44px; }
+      .brand h1 { font-size: 15.5px; }
+      .brand-sub { font-size: 11px; }
+      .controls-bar { gap: 6px; }
+      .status-pill, .countdown-box { font-size: 11.5px; padding: 4px 9px; }
+      .btn { padding: 5px 9px; font-size: 12px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .kpi-card { padding: 12px 13px; }
+      .kpi-value { font-size: 19px; }
+      .stock-grid { grid-template-columns: 1fr; gap: 12px; }
+      .update-item { grid-template-columns: 1fr; gap: 8px; padding: 11px 14px; }
+      .update-badges { flex-direction: row; flex-wrap: wrap; align-items: center; }
+      .update-actions { flex-wrap: wrap; }
+      .mini-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .div-summary-box { grid-template-columns: 1fr; }
+      .section-title { flex-wrap: wrap; gap: 6px; }
+      .table-wrap { -webkit-overflow-scrolling: touch; }
+      .toast-bar { left: 12px; right: 12px; bottom: 14px; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">A股</div>
+        <div>
+          <h1>核心红利资产实时监控与分红承诺核验看板</h1>
+          <div class="brand-sub" id="brandSub">工商银行 · 青岛啤酒 · 紫金矿业 · 涪陵电力 · 中国海油 · 双汇发展 · 神火股份 · 伊利股份 · 中国平安 · 陕西能源 · 中国黄金</div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <span class="status-pill" id="sessionPill">
+          <span class="dot live" id="sessionDot"></span>
+          <span id="sessionText">盘中数据</span>
+        </span>
+        <span class="status-pill" id="sourcePill" title="主数据源优先同花顺金融数据API，异常时自动降级">
+          <span class="dot warn" id="sourceDot"></span>
+          <span id="sourceText">加载数据源中...</span>
+        </span>
+        <span class="status-pill">
+          <span>股价:</span>
+          <strong class="num" id="lastUpdated">--:--:--</strong>
+          <span style="color:#cbd5e1;">|</span>
+          <span>巡检:</span>
+          <strong class="num" id="lastUpdateCheck">--:--:--</strong>
+        </span>
+        <span class="countdown-box" id="countdownBox">
+          <svg class="ring-svg" viewBox="0 0 20 20">
+            <circle cx="10" cy="10" r="8" fill="none" stroke="#bfdbfe" stroke-width="2.5"></circle>
+            <circle id="ringProgress" cx="10" cy="10" r="8" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-dasharray="50.265" stroke-dashoffset="0" stroke-linecap="round"></circle>
+          </svg>
+          <span class="num" id="countdownText">30s 后刷新</span>
+        </span>
+        <button class="btn primary" id="btnRefreshNow" type="button">立即刷新股价</button>
+        <button class="btn secondary" id="btnCheckUpdates" type="button">
+          <span>检测分红/公告更新</span>
+          <span class="unread-pill num" id="headerUnreadPill" style="display:none;">0</span>
+        </button>
+        <button class="btn" id="btnToggleAuto" type="button">暂停自动</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="api-banner" id="apiBanner" style="display:none;"></div>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <!-- Non-Price Discovery & Update Feed -->
+    <section class="updates-panel" id="updatesPanel">
+      <div class="updates-header">
+        <div class="updates-title">
+          <h2>最新派息与公告发现更新</h2>
+          <span class="section-badge">自动巡检（服务端每10分钟 · 页面每5分钟）+ 差量比对</span>
+          <span class="unread-pill num" id="panelUnreadPill" style="display:none;">0 条新发现</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <span style="font-size:12px;color:#475569;" id="updateScanSummary">加载巡检状态中...</span>
+          <button class="btn secondary" id="btnScanUpdatesInline" type="button">立即扫描更新</button>
+          <button class="btn" id="btnAckAll" type="button" style="display:none;">全部标为已读</button>
+          <button class="btn" id="btnToggleUpdatesExpand" type="button">展开全部</button>
+        </div>
+      </div>
+      <div class="updates-toolbar">
+        <div class="filter-pills" id="updateFilterPills">
+          <button type="button" class="filter-pill active" data-upcat="ALL">全部动态</button>
+          <button type="button" class="filter-pill" data-upcat="UNREAD">仅未读变动</button>
+          <button type="button" class="filter-pill" data-upcat="DIVIDEND">派息分红</button>
+          <button type="button" class="filter-pill" data-upcat="COMMITMENT">承诺与规划</button>
+          <button type="button" class="filter-pill" data-upcat="CHARTER">公司章程</button>
+        </div>
+        <div style="font-size:12px;color:#64748b;" id="updateCutoffNote"></div>
+      </div>
+      <div class="updates-list" id="updatesList"></div>
+    </section>
+
+    <!-- Section 1: Real-time Prices + Core Dividend Summary -->
+    <div class="section-header">
+      <div class="section-title">
+        <h2>一、实时股价与分红概览（每 30 秒自动刷新）</h2>
+        <span class="section-badge">动态 TTM 股息率随股价实时重算</span>
+      </div>
+      <div class="segmented" role="tablist">
+        <button type="button" class="active" id="btnViewCards">卡片视图</button>
+        <button type="button" id="btnViewTable">排行对比表</button>
+      </div>
+    </div>
+
+    <section id="overviewCards" class="stock-grid"></section>
+    <section id="overviewTablePanel" class="panel" style="display:none;">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="name">标的 / 代码</th>
+              <th class="sortable right" data-sort="last_price">最新价(元)</th>
+              <th class="sortable right" data-sort="price_change_pct">涨跌幅</th>
+              <th class="sortable right" data-sort="ttm_yield">TTM股息率</th>
+              <th class="sortable right" data-sort="ttm_dps">近12月派息</th>
+              <th class="sortable right" data-sort="three_year_total_dps">近3年累计派息</th>
+              <th class="sortable right" data-sort="three_year_count">近3年派息次数</th>
+              <th class="sortable right" data-sort="ratio_commitment_pct">承诺分红率底线</th>
+              <th class="sortable right" data-sort="pe_ttm">PE(TTM)</th>
+              <th class="sortable right" data-sort="pb_mrq">PB(MRQ)</th>
+            </tr>
+          </thead>
+          <tbody id="overviewTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 2: 3-Year Dividend Details -->
+    <div class="section-header" id="sectionDividends">
+      <div class="section-title">
+        <h2>二、近 3 年全部分红明细</h2>
+        <span class="section-badge" id="divWindowBadge">近 3 年滚动窗口</span>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="filter-toolbar">
+        <div class="filter-pills" id="stockFilterPills"></div>
+        <div class="filter-right">
+          <label>除权/报告年份:
+            <select id="yearFilter">
+              <option value="ALL">全部年份</option>
+              <option value="2026">2026 年</option>
+              <option value="2025">2025 年</option>
+              <option value="2024">2024 年</option>
+              <option value="2023">2023 年</option>
+            </select>
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+            <input type="checkbox" id="onlyImplementedToggle" />
+            仅看已实施分配
+          </label>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>股票</th>
+              <th>报告期</th>
+              <th>分红方案（每10股）</th>
+              <th class="right">每股派息(税前)</th>
+              <th>预案公告日</th>
+              <th>股权登记日</th>
+              <th>除权除息日</th>
+              <th class="right">单次折算股息率</th>
+              <th>状态与核验说明</th>
+            </tr>
+          </thead>
+          <tbody id="dividendsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 3: Commitments & Sources -->
+    <div class="section-header">
+      <div class="section-title">
+        <h2>三、分红承诺金额、分红率与官方公告来源核验</h2>
+        <span class="section-badge">逐条核对公司章程 · 股东回报规划 · 年度/中期分配公告 + 动态新公告</span>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="min-width:110px;">标的</th>
+              <th style="min-width:185px;">承诺分红金额</th>
+              <th style="min-width:170px;">承诺分红率（比例）</th>
+              <th style="min-width:160px;">2025年度实际分红率</th>
+              <th style="min-width:280px;">核心条款摘要与分红频次</th>
+              <th style="min-width:300px;">官方公告来源（点击查阅原文）</th>
+            </tr>
+          </thead>
+          <tbody id="commitmentsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      <strong>数据口径与更新机制说明：</strong>
+      1）<strong>30 秒实时行情 + 双模式运行</strong>：本机服务模式下优先接入 <strong>同花顺金融数据 API（fuyao.aicubes.cn）</strong>，异常时自动降级至 <strong>东方财富 / 腾讯财经</strong>；托管于 <strong>GitHub Pages</strong> 时自动切换为浏览器直连 HTTPS 模式（优先东方财富 Push2，异常自动切换腾讯财经），无需暴露任何 API Key，任意设备打开即可每 30 秒实时刷新。盘前尚未撮合时自动以昨收价（<code>prev_close</code>）作为参考价计算股息率。<br />
+      2）<strong>非股价发现更新引擎</strong>：支持对 11 只标的的分红方案进度、除权登记日与新增分红/回报规划/章程公告进行差量比对（本机模式持久化至本地状态文件，Pages 模式持久化至浏览器 <code>localStorage</code> 并定期吸收 GitHub Actions 同步的基线快照），一旦发现新派息方案、进度变更或新公告即高亮提醒并动态并入来源列表。<br />
+      3）<strong>分红口径</strong>：<strong>TTM 动态股息率</strong> = 近 365 天已实施除权除息的税前每股派息总额 ÷ 实时最新股价（盘前使用昨收参考价）；已对紫金矿业 2026 中期预披露(不少于3.8元)与实派 4.20 元、双汇发展 2026 中期不分配做去重校正。以上数据仅供参考，不构成投资建议。
+    </div>
+  </main>
+
+  <div class="toast-bar" id="toastBar"></div>
+
+  <script>
+    window.__FALLBACK_DATA__ = /*__SNAPSHOT_START__*/{"quotes":{"ok":true,"active_source":"同花顺金融数据API (fuyao.aicubes.cn)","primary_api_status":{"name":"同花顺金融数据API","base_url":"https://fuyao.aicubes.cn","configured":true,"ok":true,"detail":"连接正常 (code=0)","next_retry_in_sec":0},"fetched_at":"2026-12-22 09:08:48","fetched_ts_ms":1797901728936,"market_session":"盘前","refresh_interval_sec":30,"stocks":[{"thscode":"601398.SH","code":"601398","name":"工商银行","industry":"银行","exchange":"SH","last_price":null,"price_change":null,"price_change_pct":null,"open_price":null,"high_price":null,"low_price":null,"prev_close":8.62,"volume":0.0,"turnover":0.0,"pe_ttm":7.994457,"pb_mrq":0.766942,"market_cap":null},{"thscode":"600600.SH","code":"600600","name":"青岛啤酒","industry":"食品饮料","exchange":"SH","last_price":null,"price_change":null,"price_change_pct":null,"open_price":null,"high_price":null,"low_price":null,"prev_close":56.36,"volume":0.0,"turnover":0.0,"pe_ttm":17.599322,"pb_mrq":2.366943,"market_cap":null},{"thscode":"601899.SH","code":"601899","name":"紫金矿业","industry":"有色金属","exchange":"SH","last_price":null,"price_change":null,"price_change_pct":null,"open_price":null,"high_price":null,"low_price":null,"prev_close":24.78,"volume":0.0,"turnover":0.0,"pe_ttm":9.22508,"pb_mrq":3.1597,"market_cap":null},{"thscode":"600452.SH","code":"600452","name":"涪陵电力","industry":"公用事业","exchange":"SH","last_price":null,"price_change":null,"price_change_pct":null,"open_price":null,"high_price":null,"low_price":null,"prev_close":7.57,"volume":0.0,"turnover":0.0,"pe_ttm":27.151791,"pb_mrq":2.000482,"market_cap":null},{"thscode":"600938.SH","code":"600938","name":"中国海油","industry":"石油石化","exchange":"SH","last_price":null,"price_change":null,"price_change_pct":null,"open_price":null,"high_price":null,"low_price":null,"prev_close":29.68,"volume":0.0,"turnover":0.0,"pe_ttm":10.132149,"pb_mrq":1.664836,"market_cap":null},{"thscode":"000895.SZ","code":"000895","name":"双汇发展","industry":"食品饮料","exchange":"SZ","last_price":null,"price_change":null,"price_change_pct":null,"open_price":null,"high_price":null,"low_price":null,"prev_close":26.77,"volume":0.0,"turnover":0.0,"pe_ttm":19.369986,"pb_mrq":4.171047,"market_cap":null},{"thscode":"000933.SZ","code":"000933","name":"神火股份","industry":"有色金属","exchange":"SZ","last_price":null,"price_change":null,"price_change_pct":null,"open_price":null,"high_price":null,"low_price":null,"prev_close":21.24,"volume":0.0,"turnover":0.0,"pe_ttm":5.969289,"pb_mrq":1.574453,"market_cap":null},{"thscode":"600887.SH","code":"600887","name":"伊利股份","industry":"食品饮料","exchange":"SH","last_price":null,"price_change":null,"price_change_pct":null,"open_price":null,"high_price":null,"low_price":null,"prev_close":33.69,"volume":0.0,"turnover":0.0,"pe_ttm":21.432662,"pb_mrq":3.749158,"market_cap":null},{"thscode":"601318.SH","code":"601318","name":"中国平安","industry":"非银金融","exchange":"SH","last_price":null,"price_change":null,"price_change_pct":null,"open_price":null,"high_price":null,"low_price":null,"prev_close":53.81,"volume":0.0,"turnover":0.0,"pe_ttm":9.88538,"pb_mrq":0.93298,"market_cap":null},{"thscode":"001286.SZ","code":"001286","name":"陕西能源","industry":"公用事业","exchange":"SZ","last_price":null,"price_change":null,"price_change_pct":null,"open_price":null,"high_price":null,"low_price":null,"prev_close":9.77,"volume":0.0,"turnover":0.0,"pe_ttm":14.177506,"pb_mrq":1.341997,"market_cap":null},{"thscode":"600916.SH","code":"600916","name":"中国黄金","industry":"黄金珠宝","exchange":"SH","last_price":null,"price_change":null,"price_change_pct":null,"open_price":null,"high_price":null,"low_price":null,"prev_close":6.91,"volume":0.0,"turnover":0.0,"pe_ttm":42.104488,"pb_mrq":1.6433,"market_cap":null}]},"dividends":{"ok":true,"window_from":"2023-12-22","window_to":"2026-12-22","ttm_from":"2025-12-22","fetched_at":"2026-12-22 09:08:48","dividend_source":"同花顺金融数据API + 东方财富分红数据库 + 交易所官方公告","stocks":{"601398.SH":{"thscode":"601398.SH","code":"601398","name":"工商银行","industry":"银行","ttm_dps":0.32,"fy2025_dps":0.3103,"three_year_total_dps":1.0758,"three_year_count":6,"latest_ex_date":"2026-10-21","latest_impl_plan":"10派1.511元(含税,扣税后1.3599元)","yearly_totals":{"2024":0.3064,"2025":0.4494,"2026":0.32},"fuyao_event_count":6,"events":[{"thscode":"601398.SH","code":"601398","name":"工商银行","report_date":"2026-06-30","impl_plan":"10派1.511元(含税,扣税后1.3599元)","pretax_per10":1.511,"dps":0.1511,"bonus_per10":null,"transfer_per10":null,"notice_date":"2026-08-29","record_date":"2026-10-20","ex_date":"2026-10-21","ex_year":"2026","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.47,"note":""},{"thscode":"601398.SH","code":"601398","name":"工商银行","report_date":"2025-12-31","impl_plan":"10派1.689元(含税,扣税后1.5201元)","pretax_per10":1.689,"dps":0.1689,"bonus_per10":null,"transfer_per10":null,"notice_date":"2026-03-28","record_date":"2026-05-12","ex_date":"2026-05-13","ex_year":"2026","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":1.0,"note":""},{"thscode":"601398.SH","code":"601398","name":"工商银行","report_date":"2025-06-30","impl_plan":"10派1.414元(含税,扣税后1.2726元)","pretax_per10":1.414,"dps":0.1414,"bonus_per10":null,"transfer_per10":null,"notice_date":"2025-08-30","record_date":"2025-12-12","ex_date":"2025-12-15","ex_year":"2025","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.46,"note":""},{"thscode":"601398.SH","code":"601398","name":"工商银行","report_date":"2024-12-31","impl_plan":"10派1.646元(含税,扣税后1.4814元)","pretax_per10":1.646,"dps":0.1646,"bonus_per10":null,"transfer_per10":null,"notice_date":"2025-03-29","record_date":"2025-07-11","ex_date":"2025-07-14","ex_year":"2025","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.98,"note":""},{"thscode":"601398.SH","code":"601398","name":"工商银行","report_date":"2024-06-30","impl_plan":"10派1.434元(含税,扣税后1.2906元)","pretax_per10":1.434,"dps":0.1434,"bonus_per10":null,"transfer_per10":null,"notice_date":"2024-08-31","record_date":"2025-01-06","ex_date":"2025-01-07","ex_year":"2025","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.47,"note":""},{"thscode":"601398.SH","code":"601398","name":"工商银行","report_date":"2023-12-31","impl_plan":"10派3.064元(含税,扣税后2.7576元)","pretax_per10":3.064,"dps":0.3064,"bonus_per10":null,"transfer_per10":null,"notice_date":"2024-03-28","record_date":"2024-07-15","ex_date":"2024-07-16","ex_year":"2024","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.98,"note":""}],"commitment":{"thscode":"601398.SH","code":"601398","name":"工商银行","industry":"银行","exchange":"SH","has_amount_commitment":false,"amount_commitment_text":"无固定最低每股派息金额承诺","has_ratio_commitment":true,"ratio_commitment_label":"≥10%（规划底线）","ratio_commitment_pct":10,"ratio_commitment_type":"三年股东回报规划底线","commitment_period":"2026–2028年度","strength_badge":"规划≥10% · 近年实派≥30%","strength_level":"medium","actual_2025_payout":"约30.01%（1,105.93亿元；按普通股口径约31%）","frequency":"一年两次（2024年起常态化实施中期+末期分红）","clause_summary":"除资本充足率低于监管要求等特殊情况外，每一年度以现金方式分配的利润不少于该会计年度集团口径下归属于本行股东净利润的10%。另据2025年估值提升计划，近年实际分红比例均不低于30%，近三年（2023-2025）累计现金分红3,295.69亿元。","sources":[{"title":"中国工商银行股份有限公司未来三年(2026年-2028年)股东回报规划","date":"2026-09-07","url":"https://data.eastmoney.com/notices/detail/601398/AN202609061829079157.html","tag":"三年规划"},{"title":"工商银行估值提升暨提质增效重回报计划","date":"2025-03-29","url":"https://data.eastmoney.com/notices/detail/601398/AN202503281648747183.html","tag":"重回报计划"},{"title":"工商银行2025年度利润分配方案公告","date":"2026-03-28","url":"https://data.eastmoney.com/notices/detail/601398/AN202603271820813798.html","tag":"年度分配"}]}},"600600.SH":{"thscode":"600600.SH","code":"600600","name":"青岛啤酒","industry":"食品饮料","ttm_dps":2.35,"fy2025_dps":2.35,"three_year_total_dps":6.55,"three_year_count":3,"latest_ex_date":"2026-07-16","latest_impl_plan":"10派23.50元(含税,扣税后21.15元)","yearly_totals":{"2024":2.0,"2025":2.2,"2026":2.35},"fuyao_event_count":3,"events":[{"thscode":"600600.SH","code":"600600","name":"青岛啤酒","report_date":"2025-12-31","impl_plan":"10派23.50元(含税,扣税后21.15元)","pretax_per10":23.5,"dps":2.35,"bonus_per10":null,"transfer_per10":null,"notice_date":"2026-03-27","record_date":"2026-07-15","ex_date":"2026-07-16","ex_year":"2026","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":3.363,"note":""},{"thscode":"600600.SH","code":"600600","name":"青岛啤酒","report_date":"2024-12-31","impl_plan":"10派22.00元(含税,扣税后19.80元)","pretax_per10":22.0,"dps":2.2,"bonus_per10":null,"transfer_per10":null,"notice_date":"2025-03-31","record_date":"2025-06-26","ex_date":"2025-06-27","ex_year":"2025","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":3.191,"note":""},{"thscode":"600600.SH","code":"600600","name":"青岛啤酒","report_date":"2023-12-31","impl_plan":"10派20.00元(含税,扣税后18.00元)","pretax_per10":20.0,"dps":2.0,"bonus_per10":null,"transfer_per10":null,"notice_date":"2024-03-27","record_date":"2024-07-15","ex_date":"2024-07-16","ex_year":"2024","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":3.139,"note":""}],"commitment":{"thscode":"600600.SH","code":"600600","name":"青岛啤酒","industry":"食品饮料","exchange":"SH","has_amount_commitment":false,"amount_commitment_text":"无固定最低每股派息金额承诺","has_ratio_commitment":true,"ratio_commitment_label":"≥30%（章程底线）","ratio_commitment_pct":30,"ratio_commitment_type":"公司章程法定底线","commitment_period":"长期有效（现行章程）","strength_badge":"章程≥30%","strength_level":"medium","actual_2025_payout":"69.87%（32.06亿元；2024年69.07%）","frequency":"年度分红为主（2026年中期未分配）","clause_summary":"公司现金股利政策目标为稳定增长股利。在当年盈利且累计未分配利润为正的前提下应当现金分红，年度利润分配预案中以现金方式分配的利润不低于当年实现可分配利润的30%。《2026年度“提质增效重回报”行动方案》提出合理提高分红水平，但注明不构成实质承诺。","sources":[{"title":"青岛啤酒股份有限公司章程（第一百三十七条）","date":"2026-06-27","url":"https://data.eastmoney.com/notices/detail/600600/AN202606261824809900.html","tag":"公司章程"},{"title":"关于2026年度“提质增效重回报”行动方案的公告","date":"2026-04-28","url":"https://data.eastmoney.com/notices/detail/600600/AN202604271821619315.html","tag":"重回报方案"},{"title":"关于2025年度利润分配预案的公告","date":"2026-03-27","url":"https://data.eastmoney.com/notices/detail/600600/AN202603261820773195.html","tag":"年度分配"}]}},"601899.SH":{"thscode":"601899.SH","code":"601899","name":"紫金矿业","industry":"有色金属","ttm_dps":0.8,"fy2025_dps":0.6,"three_year_total_dps":1.65,"three_year_count":7,"latest_ex_date":"2026-08-21","latest_impl_plan":"10派4.20元(含税,扣税后3.78元)","yearly_totals":{"2024":0.3,"2025":0.5,"2026":0.8},"fuyao_event_count":7,"events":[{"thscode":"601899.SH","code":"601899","name":"紫金矿业","report_date":"2026-06-30","impl_plan":"每10股派发现金红利应不少于3.8元(含税)","pretax_per10":null,"dps":0.0,"bonus_per10":null,"transfer_per10":null,"notice_date":"2026-03-21","record_date":null,"ex_date":null,"ex_year":"2026","progress":"预披露","status_badge":"预披露(已超额兑现)","is_implemented":false,"eps":1.473,"note":"2026-03-21 预告中期每10股不少于3.80元；实际已按2026一季报基准每10股派4.20元于2026-08-21实施完毕，此处不重复计入总额。"},{"thscode":"601899.SH","code":"601899","name":"紫金矿业","report_date":"2026-03-31","impl_plan":"10派4.20元(含税,扣税后3.78元)","pretax_per10":4.2,"dps":0.42,"bonus_per10":null,"transfer_per10":null,"notice_date":"2026-07-11","record_date":"2026-08-20","ex_date":"2026-08-21","ex_year":"2026","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.755,"note":""},{"thscode":"601899.SH","code":"601899","name":"紫金矿业","report_date":"2025-12-31","impl_plan":"10派3.80元(含税)","pretax_per10":3.8,"dps":0.38,"bonus_per10":null,"transfer_per10":null,"notice_date":"2026-03-21","record_date":"2026-06-25","ex_date":"2026-06-26","ex_year":"2026","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":1.95,"note":""},{"thscode":"601899.SH","code":"601899","name":"紫金矿业","report_date":"2025-06-30","impl_plan":"10派2.20元(含税,扣税后1.98元)","pretax_per10":2.2,"dps":0.22,"bonus_per10":null,"transfer_per10":null,"notice_date":"2025-08-27","record_date":"2025-09-29","ex_date":"2025-09-30","ex_year":"2025","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.877,"note":""},{"thscode":"601899.SH","code":"601899","name":"紫金矿业","report_date":"2024-12-31","impl_plan":"10派2.80元(含税,扣税后2.52元)","pretax_per10":2.8,"dps":0.28,"bonus_per10":null,"transfer_per10":null,"notice_date":"2025-03-22","record_date":"2025-06-12","ex_date":"2025-06-13","ex_year":"2025","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":1.21,"note":""},{"thscode":"601899.SH","code":"601899","name":"紫金矿业","report_date":"2024-06-30","impl_plan":"10派1.00元(含税,扣税后0.90元)","pretax_per10":1.0,"dps":0.1,"bonus_per10":null,"transfer_per10":null,"notice_date":"2024-07-20","record_date":"2024-08-08","ex_date":"2024-08-09","ex_year":"2024","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.574,"note":""},{"thscode":"601899.SH","code":"601899","name":"紫金矿业","report_date":"2023-12-31","impl_plan":"10派2.00元(含税,扣税后1.80元)","pretax_per10":2.0,"dps":0.2,"bonus_per10":null,"transfer_per10":null,"notice_date":"2024-03-23","record_date":"2024-06-07","ex_date":"2024-06-11","ex_year":"2024","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.8,"note":""},{"thscode":"601899.SH","code":"601899","name":"紫金矿业","report_date":"2023-06-30","impl_plan":"10派0.50元(含税,扣税后0.45元)","pretax_per10":0.5,"dps":0.05,"bonus_per10":null,"transfer_per10":null,"notice_date":"2023-08-26","record_date":"2023-12-22","ex_date":"2023-12-25","ex_year":"2023","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.391,"note":""}],"commitment":{"thscode":"601899.SH","code":"601899","name":"紫金矿业","industry":"有色金属","exchange":"SH","has_amount_commitment":true,"amount_commitment_text":"2026中期承诺每10股不少于3.80元（已实派4.20元超额兑现）","has_ratio_commitment":true,"ratio_commitment_label":"≥35%（三年规划上调）","ratio_commitment_pct":35,"ratio_commitment_type":"三年股东分红回报规划硬目标","commitment_period":"2026–2028年度","strength_badge":"35%+金额下限","strength_level":"strong","actual_2025_payout":"31%（现金159.51亿元；含回购33%）","frequency":"一年两次（中期+年度，每年至少一次）","clause_summary":"2026-2028年度以现金方式累计分配的利润原则上不少于三年累计实现可供分配利润的35%（较2023-2025年30%底线上调5个百分点）。此外，2026年3月公告明确2026年中期每10股派现不少于3.80元（含税），实际2026中期已每10股派4.20元（总额111.36亿元）超额兑现。","sources":[{"title":"紫金矿业集团股份有限公司未来三年(2026-2028年度)股东分红回报规划","date":"2026-04-22","url":"https://data.eastmoney.com/notices/detail/601899/AN202604211821393156.html","tag":"三年规划"},{"title":"紫金矿业集团股份有限公司2025年度利润分配方案公告（含2026中期≥3.8元下限）","date":"2026-03-21","url":"https://data.eastmoney.com/notices/detail/601899/AN202603201820676023.html","tag":"金额下限"},{"title":"紫金矿业集团股份有限公司2026年中期利润分配方案公告（实派4.20元）","date":"2026-07-11","url":"https://data.eastmoney.com/notices/detail/601899/AN202607101826879020.html","tag":"兑现公告"}]}},"600452.SH":{"thscode":"600452.SH","code":"600452","name":"涪陵电力","industry":"公用事业","ttm_dps":0.103,"fy2025_dps":0.103,"three_year_total_dps":0.388,"three_year_count":6,"latest_ex_date":"2026-09-10","latest_impl_plan":"10派0.35元(含税,扣税后0.315元)","yearly_totals":{"2024":0.195,"2025":0.09,"2026":0.103},"fuyao_event_count":6,"events":[{"thscode":"600452.SH","code":"600452","name":"涪陵电力","report_date":"2026-06-30","impl_plan":"10派0.35元(含税,扣税后0.315元)","pretax_per10":0.35,"dps":0.035,"bonus_per10":null,"transfer_per10":null,"notice_date":"2026-04-17","record_date":"2026-09-09","ex_date":"2026-09-10","ex_year":"2026","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.13,"note":""},{"thscode":"600452.SH","code":"600452","name":"涪陵电力","report_date":"2025-12-31","impl_plan":"10派0.68元(含税,扣税后0.612元)","pretax_per10":0.68,"dps":0.068,"bonus_per10":null,"transfer_per10":null,"notice_date":"2026-04-17","record_date":"2026-06-24","ex_date":"2026-06-25","ex_year":"2026","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.26,"note":""},{"thscode":"600452.SH","code":"600452","name":"涪陵电力","report_date":"2025-06-30","impl_plan":"10派0.35元(含税,扣税后0.315元)","pretax_per10":0.35,"dps":0.035,"bonus_per10":null,"transfer_per10":null,"notice_date":"2025-08-20","record_date":"2025-09-25","ex_date":"2025-09-26","ex_year":"2025","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.11,"note":""},{"thscode":"600452.SH","code":"600452","name":"涪陵电力","report_date":"2024-12-31","impl_plan":"10派0.55元(含税,扣税后0.495元)","pretax_per10":0.55,"dps":0.055,"bonus_per10":null,"transfer_per10":null,"notice_date":"2025-04-18","record_date":"2025-06-19","ex_date":"2025-06-20","ex_year":"2025","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.33,"note":""},{"thscode":"600452.SH","code":"600452","name":"涪陵电力","report_date":"2024-09-30","impl_plan":"10派0.50元(含税,扣税后0.45元)","pretax_per10":0.5,"dps":0.05,"bonus_per10":null,"transfer_per10":null,"notice_date":"2024-11-13","record_date":"2024-12-17","ex_date":"2024-12-18","ex_year":"2024","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.27,"note":""},{"thscode":"600452.SH","code":"600452","name":"涪陵电力","report_date":"2023-12-31","impl_plan":"10送4股派1.45元(含税,扣税后0.905元)","pretax_per10":1.45,"dps":0.145,"bonus_per10":4.0,"transfer_per10":null,"notice_date":"2024-04-19","record_date":"2024-07-09","ex_date":"2024-07-10","ex_year":"2024","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.48,"note":""}],"commitment":{"thscode":"600452.SH","code":"600452","name":"涪陵电力","industry":"公用事业","exchange":"SH","has_amount_commitment":false,"amount_commitment_text":"无固定最低每股派息金额承诺","has_ratio_commitment":true,"ratio_commitment_label":"单年≥10% / 三年累计≥30%（章程）","ratio_commitment_pct":30,"ratio_commitment_type":"公司章程法定底线","commitment_period":"长期有效（现行章程）","strength_badge":"章程≥30%","strength_level":"medium","actual_2025_payout":"40.24%（1.58亿元；近三年累计4.79亿元，占年均净利100.22%）","frequency":"一年两次（2024年起常态化实施中期/三季+年度分红）","clause_summary":"《公司章程》第一百六十七条规定：每年现金分红不低于当年可分配利润的10%，且最近三年累计现金分红不少于最近三年年均可分配利润的30%；按发展阶段实施差异化现金分红占比（成熟期无重大支出≥80%，有重大支出≥40%，成长期有重大支出≥20%）。2026年中期已实施10派0.35元。","sources":[{"title":"重庆涪陵电力实业股份有限公司章程（第一百六十七条）","date":"2025-10-24","url":"https://data.eastmoney.com/notices/detail/600452/AN202510231767701331.html","tag":"公司章程"},{"title":"涪陵电力关于2025年度利润分配预案及2026年中期分红方案的公告","date":"2026-04-17","url":"https://data.eastmoney.com/notices/detail/600452/AN202604161821272560.html","tag":"年度+中期"},{"title":"涪陵电力关于2026年中期利润分配方案的公告","date":"2026-08-21","url":"https://data.eastmoney.com/notices/detail/600452/AN202608201828207890.html","tag":"中期实施"}]}},"600938.SH":{"thscode":"600938.SH","code":"600938","name":"中国海油","industry":"石油石化","ttm_dps":1.29205,"fy2025_dps":1.14493,"three_year_total_dps":3.84012,"three_year_count":6,"latest_ex_date":"2026-10-16","latest_impl_plan":"10派8.1324元(含税,扣税后7.3192元)","yearly_totals":{"2024":1.27689,"2025":1.27118,"2026":1.29205},"fuyao_event_count":6,"events":[{"thscode":"600938.SH","code":"600938","name":"中国海油","report_date":"2026-06-30","impl_plan":"10派8.1324元(含税,扣税后7.3192元)","pretax_per10":8.1324,"dps":0.81324,"bonus_per10":null,"transfer_per10":null,"notice_date":"2026-08-27","record_date":"2026-10-15","ex_date":"2026-10-16","ex_year":"2026","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":1.81,"note":""},{"thscode":"600938.SH","code":"600938","name":"中国海油","report_date":"2025-12-31","impl_plan":"10派4.7881元(含税,扣税后4.3093元)","pretax_per10":4.7881,"dps":0.47881,"bonus_per10":null,"transfer_per10":null,"notice_date":"2026-03-27","record_date":"2026-07-09","ex_date":"2026-07-10","ex_year":"2026","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":2.57,"note":""},{"thscode":"600938.SH","code":"600938","name":"中国海油","report_date":"2025-06-30","impl_plan":"10派6.6612元(含税,扣税后5.9951元)","pretax_per10":6.6612,"dps":0.66612,"bonus_per10":null,"transfer_per10":null,"notice_date":"2025-08-28","record_date":"2025-10-16","ex_date":"2025-10-17","ex_year":"2025","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":1.46,"note":""},{"thscode":"600938.SH","code":"600938","name":"中国海油","report_date":"2024-12-31","impl_plan":"10派6.0506元(含税,扣税后5.4455元)","pretax_per10":6.0506,"dps":0.60506,"bonus_per10":null,"transfer_per10":null,"notice_date":"2025-03-28","record_date":"2025-07-10","ex_date":"2025-07-11","ex_year":"2025","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":2.9,"note":""},{"thscode":"600938.SH","code":"600938","name":"中国海油","report_date":"2024-06-30","impl_plan":"10派6.7653元(含税,扣税后6.0888元)","pretax_per10":6.7653,"dps":0.67653,"bonus_per10":null,"transfer_per10":null,"notice_date":"2024-08-29","record_date":"2024-10-17","ex_date":"2024-10-18","ex_year":"2024","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":1.68,"note":""},{"thscode":"600938.SH","code":"600938","name":"中国海油","report_date":"2023-12-31","impl_plan":"10派6.0036元(含税,扣税后5.4032元)","pretax_per10":6.0036,"dps":0.60036,"bonus_per10":null,"transfer_per10":null,"notice_date":"2024-03-22","record_date":"2024-07-11","ex_date":"2024-07-12","ex_year":"2024","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":2.6,"note":""}],"commitment":{"thscode":"600938.SH","code":"600938","name":"中国海油","industry":"石油石化","exchange":"SH","has_amount_commitment":false,"amount_commitment_text":"2025-2027取消绝对值保底（2022-2024曾承诺每股≥0.70港元），转为45%比例承诺","has_ratio_commitment":true,"ratio_commitment_label":"≥45%（明确三年承诺）","ratio_commitment_pct":45,"ratio_commitment_type":"三年股息政策明确承诺","commitment_period":"2025–2027年度","strength_badge":"45%硬承诺","strength_level":"strong","actual_2025_payout":"45.0%（全年派息608.38亿港元，精准兑现）","frequency":"一年两次（中期+末期，港元宣派、A股折算人民币派发）","clause_summary":"在各年度建议股息获股东大会批准的前提下，明确承诺2025年-2027年全年股息支付率不低于45%（较2022-2024年40%提高5个百分点），并坚持每年两次现金派息。2025年度实际股息支付率达45.0%，2026年中期已派发每股0.94港元（A股折合每10股派8.1324元）。","sources":[{"title":"中国海洋石油有限公司关于2026年度“提质增效重回报”2.0行动方案的公告","date":"2026-10-31","url":"https://data.eastmoney.com/notices/detail/600938/AN202610301831241532.html","tag":"明确承诺"},{"title":"中国海洋石油有限公司2025年末期股息分配方案的公告","date":"2026-03-27","url":"https://data.eastmoney.com/notices/detail/600938/AN202603261820773095.html","tag":"45%兑现"},{"title":"中国海洋石油有限公司2026年中期股息分配方案的公告","date":"2026-08-27","url":"https://data.eastmoney.com/notices/detail/600938/AN202608261828491080.html","tag":"2026中期"}]}},"000895.SZ":{"thscode":"000895.SZ","code":"000895","name":"双汇发展","industry":"食品饮料","ttm_dps":0.8,"fy2025_dps":1.45,"three_year_total_dps":3.56,"three_year_count":5,"latest_ex_date":"2026-04-29","latest_impl_plan":"10派8.00元(含税)","yearly_totals":{"2024":1.36,"2025":1.4,"2026":0.8},"fuyao_event_count":5,"events":[{"thscode":"000895.SZ","code":"000895","name":"双汇发展","report_date":"2026-06-30","impl_plan":"2026年半年度不派发现金红利、不送股、不转增（半年报决议）","pretax_per10":null,"dps":0.0,"bonus_per10":null,"transfer_per10":null,"notice_date":"2026-03-25","record_date":null,"ex_date":null,"ex_year":"2026","progress":"预披露","status_badge":"中期不分配","is_implemented":false,"eps":0.6655,"note":"2026-03-25 曾授权中期分红上限；2026-08-29 半年报因低猪价淡储冻品阶段性占压资金，正式决定2026中期不派息。"},{"thscode":"000895.SZ","code":"000895","name":"双汇发展","report_date":"2025-12-31","impl_plan":"10派8.00元(含税)","pretax_per10":8.0,"dps":0.8,"bonus_per10":null,"transfer_per10":null,"notice_date":"2026-03-25","record_date":"2026-04-28","ex_date":"2026-04-29","ex_year":"2026","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":1.4733,"note":""},{"thscode":"000895.SZ","code":"000895","name":"双汇发展","report_date":"2025-06-30","impl_plan":"10派6.50元(含税,扣税后5.85元)","pretax_per10":6.5,"dps":0.65,"bonus_per10":null,"transfer_per10":null,"notice_date":"2025-08-13","record_date":"2025-08-21","ex_date":"2025-08-22","ex_year":"2025","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.6705,"note":""},{"thscode":"000895.SZ","code":"000895","name":"双汇发展","report_date":"2024-12-31","impl_plan":"10派7.50元(含税,扣税后6.75元)","pretax_per10":7.5,"dps":0.75,"bonus_per10":null,"transfer_per10":null,"notice_date":"2025-03-26","record_date":"2025-04-29","ex_date":"2025-04-30","ex_year":"2025","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":1.44,"note":""},{"thscode":"000895.SZ","code":"000895","name":"双汇发展","report_date":"2024-06-30","impl_plan":"10派6.60元(含税,扣税后5.94元)","pretax_per10":6.6,"dps":0.66,"bonus_per10":null,"transfer_per10":null,"notice_date":"2024-08-14","record_date":"2024-09-10","ex_date":"2024-09-11","ex_year":"2024","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.6628,"note":""},{"thscode":"000895.SZ","code":"000895","name":"双汇发展","report_date":"2023-12-31","impl_plan":"10派7.00元(含税,扣税后6.30元)","pretax_per10":7.0,"dps":0.7,"bonus_per10":null,"transfer_per10":null,"notice_date":"2024-03-27","record_date":"2024-04-25","ex_date":"2024-04-26","ex_year":"2024","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":1.4584,"note":""}],"commitment":{"thscode":"000895.SZ","code":"000895","name":"双汇发展","industry":"食品饮料","exchange":"SZ","has_amount_commitment":false,"amount_commitment_text":"无固定最低每股派息金额承诺","has_ratio_commitment":true,"ratio_commitment_label":"≥30%（章程底线）/ 成熟期≥80%","ratio_commitment_pct":30,"ratio_commitment_type":"公司章程法定底线","commitment_period":"长期有效（2026年11月修订章程）","strength_badge":"章程≥30% · 成熟期≥80%","strength_level":"medium","actual_2025_payout":"98.42%（全年50.24亿元；2026中期未分配）","frequency":"年度必分，往年常辅以中期分红（2026中期因冻品储备占压资金暂停一次）","clause_summary":"《公司章程（2026年11月）》第一百六十四条规定：每年以现金方式分配的利润应当不少于当年实现可分配利润的30%；成熟期且无重大资金支出安排时，现金分红在本次利润分配中占比最低达80%（有重大支出≥40%）。2025年实际分红率高达98.42%；2026年8月29日半年报决议2026中期不派息（因低猪价淡储冻品阶段性占压经营资金）。","sources":[{"title":"双汇发展：公司章程(2026年11月)（第一百六十四条）","date":"2026-12-01","url":"https://data.eastmoney.com/notices/detail/000895/AN202611301832211817.html","tag":"公司章程"},{"title":"双汇发展：关于2025年度利润分配方案的公告（分红率98.42%）","date":"2026-03-25","url":"https://data.eastmoney.com/notices/detail/000895/AN202603241820725651.html","tag":"年度分配"},{"title":"双汇发展：关于提请股东会授权董事会制定并执行2026年中期分红方案的公告","date":"2026-03-25","url":"https://data.eastmoney.com/notices/detail/000895/AN202603241820725648.html","tag":"中期授权"}]}},"000933.SZ":{"thscode":"000933.SZ","code":"000933","name":"神火股份","industry":"有色金属","ttm_dps":0.8,"fy2025_dps":0.8,"three_year_total_dps":2.4,"three_year_count":4,"latest_ex_date":"2026-05-29","latest_impl_plan":"10派8.00元(含税,扣税后7.20元)","yearly_totals":{"2024":1.1,"2025":0.5,"2026":0.8},"fuyao_event_count":4,"events":[{"thscode":"000933.SZ","code":"000933","name":"神火股份","report_date":"2025-12-31","impl_plan":"10派8.00元(含税,扣税后7.20元)","pretax_per10":8.0,"dps":0.8,"bonus_per10":null,"transfer_per10":null,"notice_date":"2026-03-24","record_date":"2026-05-28","ex_date":"2026-05-29","ex_year":"2026","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":1.81,"note":""},{"thscode":"000933.SZ","code":"000933","name":"神火股份","report_date":"2024-12-31","impl_plan":"10派5.00元(含税,扣税后4.50元)","pretax_per10":5.0,"dps":0.5,"bonus_per10":null,"transfer_per10":null,"notice_date":"2025-03-25","record_date":"2025-05-15","ex_date":"2025-05-16","ex_year":"2025","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":1.93,"note":""},{"thscode":"000933.SZ","code":"000933","name":"神火股份","report_date":"2024-09-30","impl_plan":"10派3.00元(含税,扣税后2.70元)","pretax_per10":3.0,"dps":0.3,"bonus_per10":null,"transfer_per10":null,"notice_date":"2024-10-22","record_date":"2024-12-09","ex_date":"2024-12-10","ex_year":"2024","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":1.578,"note":""},{"thscode":"000933.SZ","code":"000933","name":"神火股份","report_date":"2023-12-31","impl_plan":"10派8.00元(含税,扣税后7.20元)","pretax_per10":8.0,"dps":0.8,"bonus_per10":null,"transfer_per10":null,"notice_date":"2024-03-26","record_date":"2024-05-15","ex_date":"2024-05-16","ex_year":"2024","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":2.65,"note":""}],"commitment":{"thscode":"000933.SZ","code":"000933","name":"神火股份","industry":"有色金属","exchange":"SZ","has_amount_commitment":false,"amount_commitment_text":"无固定最低每股派息金额承诺","has_ratio_commitment":true,"ratio_commitment_label":"≥30%（激励考核硬约束）/ 章程≥10%","ratio_commitment_pct":30,"ratio_commitment_type":"股权激励业绩考核绑定 + 章程底线","commitment_period":"2026–2028年度（激励考核期）","strength_badge":"激励考核≥30%","strength_level":"strong","actual_2025_payout":"44.61%（现金17.87亿元；含回购合计50.98%）","frequency":"年度分红为主，2024年曾实施三季报中期分红","clause_summary":"《公司章程》第一百六十九条规定当年现金分红不少于可分配利润的10%（成熟期无重大支出占比≥80%）；此外《2026年限制性股票激励计划》明确将2026-2028年度每年现金分红比例（含现金回购并注销）不低于30%设为解除限售核心考核条件。2025年度实派17.87亿元（44.61%），含回购占比达50.98%。","sources":[{"title":"河南神火煤电股份有限公司关于2026年限制性股票激励计划首次授予登记完成的公告","date":"2026-11-11","url":"https://data.eastmoney.com/notices/detail/000933/AN202611101831589153.html","tag":"激励考核≥30%"},{"title":"河南神火煤电股份有限公司章程(2025年9月30日)（第一百六十九条）","date":"2025-10-09","url":"https://data.eastmoney.com/notices/detail/000933/AN202510081758293193.html","tag":"公司章程"},{"title":"关于2025年度利润分配预案的公告（现金44.61%/含回购50.98%）","date":"2026-03-24","url":"https://data.eastmoney.com/notices/detail/000933/AN202603231820706024.html","tag":"年度分配"},{"title":"关于“质量回报双提升”行动方案的进展公告","date":"2026-03-24","url":"https://data.eastmoney.com/notices/detail/000933/AN202603231820705997.html","tag":"重回报进展"}]}},"600887.SH":{"thscode":"600887.SH","code":"600887","name":"伊利股份","industry":"食品饮料","ttm_dps":1.32,"fy2025_dps":1.38,"three_year_total_dps":4.22,"three_year_count":5,"latest_ex_date":"2026-12-16","latest_impl_plan":"10派4.20元(含税,扣税后3.78元)","yearly_totals":{"2024":1.2,"2025":1.7,"2026":1.32},"fuyao_event_count":5,"events":[{"thscode":"600887.SH","code":"600887","name":"伊利股份","report_date":"2026-09-30","impl_plan":"10派4.20元(含税,扣税后3.78元)","pretax_per10":4.2,"dps":0.42,"bonus_per10":null,"transfer_per10":null,"notice_date":"2026-10-30","record_date":"2026-12-15","ex_date":"2026-12-16","ex_year":"2026","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":1.39,"note":""},{"thscode":"600887.SH","code":"600887","name":"伊利股份","report_date":"2025-12-31","impl_plan":"10派9.00元(含税,扣税后8.10元)","pretax_per10":9.0,"dps":0.9,"bonus_per10":null,"transfer_per10":null,"notice_date":"2026-04-30","record_date":"2026-06-04","ex_date":"2026-06-05","ex_year":"2026","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":1.83,"note":""},{"thscode":"600887.SH","code":"600887","name":"伊利股份","report_date":"2025-09-30","impl_plan":"10派4.80元(含税,扣税后4.32元)","pretax_per10":4.8,"dps":0.48,"bonus_per10":null,"transfer_per10":null,"notice_date":"2025-10-31","record_date":"2025-12-16","ex_date":"2025-12-17","ex_year":"2025","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":1.65,"note":""},{"thscode":"600887.SH","code":"600887","name":"伊利股份","report_date":"2024-12-31","impl_plan":"10派12.20元(含税,扣税后10.98元)","pretax_per10":12.2,"dps":1.22,"bonus_per10":null,"transfer_per10":null,"notice_date":"2025-04-30","record_date":"2025-06-05","ex_date":"2025-06-06","ex_year":"2025","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":1.33,"note":""},{"thscode":"600887.SH","code":"600887","name":"伊利股份","report_date":"2023-12-31","impl_plan":"10派12.00元(含税,扣税后10.80元)","pretax_per10":12.0,"dps":1.2,"bonus_per10":null,"transfer_per10":null,"notice_date":"2024-04-30","record_date":"2024-06-04","ex_date":"2024-06-05","ex_year":"2024","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":1.64,"note":""}],"commitment":{"thscode":"600887.SH","code":"600887","name":"伊利股份","industry":"食品饮料","exchange":"SH","has_amount_commitment":true,"amount_commitment_text":"2025–2027每年度每股派现不低于1.22元（含税）（2025已实派1.38元超额兑现）","has_ratio_commitment":true,"ratio_commitment_label":"≥75% + 每股≥1.22元（双保底）","ratio_commitment_pct":75,"ratio_commitment_type":"三年股东回报规划双底线硬承诺","commitment_period":"2025–2027年度","strength_badge":"75%+1.22元双保底","strength_level":"strong","actual_2025_payout":"75.48%（现金87.29亿元，每股1.38元；含回购77.63%）","frequency":"一年两次（年度+三季报中期分红；2026中期10派4.20元刚于2026-12-16除息）","clause_summary":"《未来三年（2025-2027年）股东回报规划》明确承诺：2025-2027年度每年度现金分红总额占当年归母净利润的比例不低于75%，且每股派发现金红利金额不低于2024年度的1.22元（含税）。2025年度实际分红率75.48%、每股派1.38元（超额兑现），2026中期已再派每股0.42元。","sources":[{"title":"未来三年(2025-2027年)股东回报规划暨“提质增效重回报”行动方案公告","date":"2025-11-18","url":"https://data.eastmoney.com/notices/detail/600887/AN202511171783063144.html","tag":"双保底承诺"},{"title":"关于2025年度利润分配预案的公告（全年分红率75.48%）","date":"2026-04-30","url":"https://data.eastmoney.com/notices/detail/600887/AN202604291821755624.html","tag":"年度兑现"},{"title":"关于2026年中期利润分配预案的公告（10派4.20元）","date":"2026-10-30","url":"https://data.eastmoney.com/notices/detail/600887/AN202610291831182300.html","tag":"2026中期"}]}},"601318.SH":{"thscode":"601318.SH","code":"601318","name":"中国平安","industry":"非银金融","ttm_dps":2.73,"fy2025_dps":2.7,"three_year_total_dps":7.73,"three_year_count":6,"latest_ex_date":"2026-09-10","latest_impl_plan":"10派9.80元(含税,扣税后8.82元)","yearly_totals":{"2024":2.43,"2025":2.57,"2026":2.73},"fuyao_event_count":6,"events":[{"thscode":"601318.SH","code":"601318","name":"中国平安","report_date":"2026-06-30","impl_plan":"10派9.80元(含税,扣税后8.82元)","pretax_per10":9.8,"dps":0.98,"bonus_per10":null,"transfer_per10":null,"notice_date":"2026-08-21","record_date":"2026-09-09","ex_date":"2026-09-10","ex_year":"2026","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":5.3,"note":""},{"thscode":"601318.SH","code":"601318","name":"中国平安","report_date":"2025-12-31","impl_plan":"10派17.50元(含税,扣税后15.75元)","pretax_per10":17.5,"dps":1.75,"bonus_per10":null,"transfer_per10":null,"notice_date":"2026-03-27","record_date":"2026-06-09","ex_date":"2026-06-10","ex_year":"2026","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":7.68,"note":""},{"thscode":"601318.SH","code":"601318","name":"中国平安","report_date":"2025-06-30","impl_plan":"10派9.50元(含税,扣税后8.55元)","pretax_per10":9.5,"dps":0.95,"bonus_per10":null,"transfer_per10":null,"notice_date":"2025-08-27","record_date":"2025-10-23","ex_date":"2025-10-24","ex_year":"2025","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":3.87,"note":""},{"thscode":"601318.SH","code":"601318","name":"中国平安","report_date":"2024-12-31","impl_plan":"10派16.20元(含税,扣税后14.58元)","pretax_per10":16.2,"dps":1.62,"bonus_per10":null,"transfer_per10":null,"notice_date":"2025-03-20","record_date":"2025-06-27","ex_date":"2025-06-30","ex_year":"2025","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":7.16,"note":""},{"thscode":"601318.SH","code":"601318","name":"中国平安","report_date":"2024-06-30","impl_plan":"10派9.30元(含税,扣税后8.37元)","pretax_per10":9.3,"dps":0.93,"bonus_per10":null,"transfer_per10":null,"notice_date":"2024-08-23","record_date":"2024-10-17","ex_date":"2024-10-18","ex_year":"2024","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":4.21,"note":""},{"thscode":"601318.SH","code":"601318","name":"中国平安","report_date":"2023-12-31","impl_plan":"10派15.00元(含税,扣税后13.50元)","pretax_per10":15.0,"dps":1.5,"bonus_per10":null,"transfer_per10":null,"notice_date":"2024-03-22","record_date":"2024-07-25","ex_date":"2024-07-26","ex_year":"2024","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":4.84,"note":""}],"commitment":{"thscode":"601318.SH","code":"601318","name":"中国平安","industry":"非银金融","exchange":"SH","has_amount_commitment":false,"amount_commitment_text":"无固定最低每股派息金额承诺（2011-2025连续15年派息增长，累计超4,000亿元）","has_ratio_commitment":true,"ratio_commitment_label":"20%–50%（三年规划）/ 三年累计≥30%（章程）","ratio_commitment_pct":20,"ratio_commitment_type":"三年股东回报规划 + 章程底线","commitment_period":"2024–2026年度","strength_badge":"规划20%-50% · 15年连增","strength_level":"medium","actual_2025_payout":"约36.27%（全年派现488.91亿元，每股2.70元）","frequency":"一年两次（中期+末期；2026中期已派0.98元/股）","clause_summary":"《未来三年股东回报规划（2024-2026年度）》明确：在符合偿付能力充足率前提下，每年分红金额原则上为上年度经审计归母净利润的20%–50%；《公司章程》同时规定最近三年累计现金分红不少于最近三年年均可分配利润的30%。2025年实派488.91亿元（每股2.70元），2026中期续增至每股0.98元。","sources":[{"title":"中国平安未来三年股东回报规划(2024-2026年度)","date":"2024-03-22","url":"https://data.eastmoney.com/notices/detail/601318/AN202403211627467295.html","tag":"三年规划"},{"title":"中国平安公司章程（2026年5月核准版）","date":"2026-05-15","url":"https://data.eastmoney.com/notices/detail/601318/AN202605141822320570.html","tag":"公司章程"},{"title":"中国平安2025年年度利润分配方案公告（全年488.91亿元）","date":"2026-03-27","url":"https://data.eastmoney.com/notices/detail/601318/AN202603261820776819.html","tag":"年度分配"},{"title":"2026年中期投资者保护工作报告暨“提质增效重回报”执行情况报告","date":"2026-08-21","url":"https://data.eastmoney.com/notices/detail/601318/AN202608201828215997.html","tag":"2026中期"}]}},"001286.SZ":{"thscode":"001286.SZ","code":"001286","name":"陕西能源","industry":"公用事业","ttm_dps":0.41,"fy2025_dps":0.41,"three_year_total_dps":1.18,"three_year_count":4,"latest_ex_date":"2026-06-26","latest_impl_plan":"10派4.10元(含税,扣税后3.69元)","yearly_totals":{"2024":0.36,"2025":0.41,"2026":0.41},"fuyao_event_count":4,"events":[{"thscode":"001286.SZ","code":"001286","name":"陕西能源","report_date":"2025-12-31","impl_plan":"10派4.10元(含税,扣税后3.69元)","pretax_per10":4.1,"dps":0.41,"bonus_per10":null,"transfer_per10":null,"notice_date":"2026-04-21","record_date":"2026-06-25","ex_date":"2026-06-26","ex_year":"2026","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.8,"note":""},{"thscode":"001286.SZ","code":"001286","name":"陕西能源","report_date":"2024-12-31","impl_plan":"10派3.60元(含税,扣税后3.24元)","pretax_per10":3.6,"dps":0.36,"bonus_per10":null,"transfer_per10":null,"notice_date":"2025-04-18","record_date":"2025-06-25","ex_date":"2025-06-26","ex_year":"2025","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.8,"note":""},{"thscode":"001286.SZ","code":"001286","name":"陕西能源","report_date":"2024-09-30","impl_plan":"10派0.50元(含税,扣税后0.45元)","pretax_per10":0.5,"dps":0.05,"bonus_per10":null,"transfer_per10":null,"notice_date":"2024-12-07","record_date":"2025-01-21","ex_date":"2025-01-22","ex_year":"2025","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.67,"note":""},{"thscode":"001286.SZ","code":"001286","name":"陕西能源","report_date":"2023-12-31","impl_plan":"10派3.60元(含税,扣税后3.24元)","pretax_per10":3.6,"dps":0.36,"bonus_per10":null,"transfer_per10":null,"notice_date":"2024-04-26","record_date":"2024-06-25","ex_date":"2024-06-26","ex_year":"2024","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.73,"note":""}],"commitment":{"thscode":"001286.SZ","code":"001286","name":"陕西能源","industry":"公用事业","exchange":"SZ","has_amount_commitment":false,"amount_commitment_text":"无固定最低每股派息金额承诺","has_ratio_commitment":true,"ratio_commitment_label":"≥30%（章程底线，含子公司同步≥30%）","ratio_commitment_pct":30,"ratio_commitment_type":"公司章程法定底线","commitment_period":"长期有效（2026年8月修订章程）","strength_badge":"章程≥30% · 25年实派51%","strength_level":"medium","actual_2025_payout":"51.09%（15.375亿元；近三年累计44.25亿元）","frequency":"年度分红为主，2024年曾实施三季报分红","clause_summary":"《公司章程（2026年8月）》明确现金股利政策目标为稳定增长股利：未来12个月无重大资金支出安排时，每年年度及中期以现金方式累计分配的利润不少于当年可分配利润的30%（且全资、控股子公司亦不少于30%）；成熟期无重大支出占比最低80%。2025年度实派15.375亿元，分红率51.09%。","sources":[{"title":"陕西能源：公司章程(2026年8月)","date":"2026-08-21","url":"https://data.eastmoney.com/notices/detail/001286/AN202608201828210440.html","tag":"公司章程"},{"title":"关于公司2025年度利润分配预案的公告（分红率51.09%）","date":"2026-04-21","url":"https://data.eastmoney.com/notices/detail/001286/AN202604201821344420.html","tag":"年度分配"},{"title":"关于“质量回报双提升”行动方案的进展公告","date":"2026-08-21","url":"https://data.eastmoney.com/notices/detail/001286/AN202608201828210282.html","tag":"重回报进展"}]}},"600916.SH":{"thscode":"600916.SH","code":"600916","name":"中国黄金","industry":"黄金珠宝","ttm_dps":0.24,"fy2025_dps":0.148,"three_year_total_dps":1.04,"three_year_count":4,"latest_ex_date":"2026-09-16","latest_impl_plan":"10派0.92元(含税,扣税后0.828元)","yearly_totals":{"2024":0.45,"2025":0.35,"2026":0.24},"fuyao_event_count":4,"events":[{"thscode":"600916.SH","code":"600916","name":"中国黄金","report_date":"2026-06-30","impl_plan":"10派0.92元(含税,扣税后0.828元)","pretax_per10":0.92,"dps":0.092,"bonus_per10":null,"transfer_per10":null,"notice_date":"2026-04-29","record_date":"2026-09-15","ex_date":"2026-09-16","ex_year":"2026","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.17,"note":""},{"thscode":"600916.SH","code":"600916","name":"中国黄金","report_date":"2025-12-31","impl_plan":"10派1.48元(含税,扣税后1.332元)","pretax_per10":1.48,"dps":0.148,"bonus_per10":null,"transfer_per10":null,"notice_date":"2026-04-29","record_date":"2026-06-24","ex_date":"2026-06-25","ex_year":"2026","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.16,"note":""},{"thscode":"600916.SH","code":"600916","name":"中国黄金","report_date":"2024-12-31","impl_plan":"10派3.50元(含税,扣税后3.15元)","pretax_per10":3.5,"dps":0.35,"bonus_per10":null,"transfer_per10":null,"notice_date":"2025-04-30","record_date":"2025-06-09","ex_date":"2025-06-10","ex_year":"2025","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.49,"note":""},{"thscode":"600916.SH","code":"600916","name":"中国黄金","report_date":"2023-12-31","impl_plan":"10派4.50元(含税,扣税后4.05元)","pretax_per10":4.5,"dps":0.45,"bonus_per10":null,"transfer_per10":null,"notice_date":"2024-04-29","record_date":"2024-06-03","ex_date":"2024-06-04","ex_year":"2024","progress":"实施分配","status_badge":"实施分配","is_implemented":true,"eps":0.58,"note":""}],"commitment":{"thscode":"600916.SH","code":"600916","name":"中国黄金","industry":"黄金珠宝","exchange":"SH","has_amount_commitment":false,"amount_commitment_text":"无固定最低每股派息金额承诺","has_ratio_commitment":true,"ratio_commitment_label":"单年≥10% / 三年累计≥30%（章程）","ratio_commitment_pct":30,"ratio_commitment_type":"公司章程法定底线","commitment_period":"长期有效（2026年8月修订章程）","strength_badge":"章程≥30% · 25年实派90%","strength_level":"medium","actual_2025_payout":"90.27%（2.49亿元；2026中期派现1.55亿元占55.32%）","frequency":"2026年起升级为一年两次（年度+中期分红）","clause_summary":"《公司章程》规定在具备现金分红条件下，每年现金分红不少于当年实现可分配利润的10%，且最近三年累计现金分红不少于最近三年年均可分配利润的30%。近年实际分红率远超底线，2025年度分红率达90.27%，2026年首次落地中期分红（10派0.92元，占比55.32%）。","sources":[{"title":"《中国黄金集团黄金珠宝股份有限公司公司章程》","date":"2026-08-31","url":"https://data.eastmoney.com/notices/detail/600916/AN202608301828733983.html","tag":"公司章程"},{"title":"关于2025年度利润分配预案及授权2026年度中期分红方案的公告","date":"2026-04-29","url":"https://data.eastmoney.com/notices/detail/600916/AN202604281821709851.html","tag":"年度+授权"},{"title":"关于2026年度中期分红方案的公告（10派0.92元）","date":"2026-08-31","url":"https://data.eastmoney.com/notices/detail/600916/AN202608301828734457.html","tag":"2026中期"}]}}}},"updates":{"ok":true,"checked_at":"2026-12-22 09:08:54","recent_cutoff":"2026-10-23","next_auto_check_sec":300,"stocks_scanned":11,"unread_count":0,"live_diff_count":0,"recent_count":13,"total_count":13,"new_in_this_scan":0,"per_stock_unread":{"601398.SH":0,"600600.SH":0,"601899.SH":0,"600452.SH":0,"600938.SH":0,"000895.SZ":0,"000933.SZ":0,"600887.SH":0,"601318.SH":0,"001286.SZ":0,"600916.SH":0},"items":[{"id":"recent_ex::600887.SH::2026-09-30","discovery_type":"recent_60d","category":"dividend_recent","category_label":"近期派息除权","thscode":"600887.SH","code":"600887","name":"伊利股份","date":"2026-12-16","detected_at":"2026-12-22 09:08:54","title":"2026-09-30 利润分配实施：10派4.20元(含税,扣税后3.78元)","summary":"股权登记日 2026-12-15 · 除权除息日 2026-12-16 · 每股派 0.42 元","url":"","severity":"info","read":true},{"id":"recent_notice::fuyao_60812219","discovery_type":"recent_60d","category":"notice_dividend","category_label":"分红公告","thscode":"600887.SH","code":"600887","name":"伊利股份","date":"2026-12-10","detected_at":"2026-12-22 09:08:54","title":"伊利股份：内蒙古伊利实业集团股份有限公司关于调整2026年中期利润分配现金分红总额的公告","summary":"近60日相关公告（同花顺金融数据API）","url":"http://news.10jqka.com.cn/field/sn/20261210/60812219.shtml","severity":"info","read":true},{"id":"recent_notice::fuyao_60812231","discovery_type":"recent_60d","category":"notice_dividend","category_label":"分红公告","thscode":"600887.SH","code":"600887","name":"伊利股份","date":"2026-12-10","detected_at":"2026-12-22 09:08:54","title":"伊利股份：华泰联合证券有限责任公司关于内蒙古伊利实业集团股份有限公司差异化分红事项的核查意见","summary":"近60日相关公告（同花顺金融数据API）","url":"http://news.10jqka.com.cn/field/sn/20261210/60812231.shtml","severity":"info","read":true},{"id":"recent_notice::fuyao_60711031","discovery_type":"recent_60d","category":"notice_charter","category_label":"公司章程","thscode":"000895.SZ","code":"000895","name":"双汇发展","date":"2026-12-01","detected_at":"2026-12-22 09:08:54","title":"双汇发展：《公司章程》修订对照表（2026年11月）","summary":"近60日相关公告（同花顺金融数据API）","url":"http://news.10jqka.com.cn/field/sn/20261201/60711031.shtml","severity":"info","read":true},{"id":"recent_notice::fuyao_60711007","discovery_type":"recent_60d","category":"notice_charter","category_label":"公司章程","thscode":"000895.SZ","code":"000895","name":"双汇发展","date":"2026-12-01","detected_at":"2026-12-22 09:08:54","title":"双汇发展：公司章程（2026年11月）","summary":"近60日相关公告（同花顺金融数据API）","url":"http://news.10jqka.com.cn/field/sn/20261201/60711007.shtml","severity":"info","read":true},{"id":"recent_notice::fuyao_60547259","discovery_type":"recent_60d","category":"notice_commitment","category_label":"承诺规划","thscode":"601899.SH","code":"601899","name":"紫金矿业","date":"2026-11-14","detected_at":"2026-12-22 09:08:54","title":"紫金矿业：紫金矿业集团股份有限公司关于2023年股票期权激励计划第二个行权期行权条件成就的公告","summary":"近60日相关公告（同花顺金融数据API）","url":"http://news.10jqka.com.cn/field/sn/20261114/60547259.shtml","severity":"info","read":true},{"id":"recent_notice::fuyao_60547257","discovery_type":"recent_60d","category":"notice_charter","category_label":"公司章程","thscode":"601899.SH","code":"601899","name":"紫金矿业","date":"2026-11-14","detected_at":"2026-12-22 09:08:54","title":"紫金矿业：紫金矿业集团股份有限公司关于变更注册资本并修订《公司章程》的公告","summary":"近60日相关公告（同花顺金融数据API）","url":"http://news.10jqka.com.cn/field/sn/20261114/60547257.shtml","severity":"info","read":true},{"id":"recent_notice::fuyao_60547255","discovery_type":"recent_60d","category":"notice_charter","category_label":"公司章程","thscode":"601899.SH","code":"601899","name":"紫金矿业","date":"2026-11-14","detected_at":"2026-12-22 09:08:54","title":"紫金矿业：紫金矿业集团股份有限公司章程（2026年11月12日）","summary":"近60日相关公告（同花顺金融数据API）","url":"http://news.10jqka.com.cn/field/sn/20261114/60547255.shtml","severity":"info","read":true},{"id":"recent_notice::fuyao_60531747","discovery_type":"recent_60d","category":"notice_dividend","category_label":"分红公告","thscode":"601398.SH","code":"601398","name":"工商银行","date":"2026-11-13","detected_at":"2026-12-22 09:08:54","title":"工商银行：工商银行关于境内优先股“工行优1”股息派发实施的公告","summary":"近60日相关公告（同花顺金融数据API）","url":"http://news.10jqka.com.cn/field/sn/20261113/60531747.shtml","severity":"info","read":true},{"id":"recent_notice::fuyao_60507737","discovery_type":"recent_60d","category":"notice_commitment","category_label":"承诺规划","thscode":"000933.SZ","code":"000933","name":"神火股份","date":"2026-11-11","detected_at":"2026-12-22 09:08:54","title":"神火股份：河南神火煤电股份有限公司关于2026年限制性股票激励计划首次授予登记完成的公告","summary":"近60日相关公告（同花顺金融数据API）","url":"http://news.10jqka.com.cn/field/sn/20261111/60507737.shtml","severity":"info","read":true},{"id":"recent_notice::fuyao_60382149","discovery_type":"recent_60d","category":"notice_commitment","category_label":"承诺规划","thscode":"600938.SH","code":"600938","name":"中国海油","date":"2026-10-31","detected_at":"2026-12-22 09:08:54","title":"中国海油：中国海洋石油有限公司关于2026年度“提质增效重回报”2.0行动方案的公告","summary":"近60日相关公告（同花顺金融数据API）","url":"http://news.10jqka.com.cn/field/sn/20261031/60382149.shtml","severity":"info","read":true},{"id":"recent_notice::fuyao_60350867","discovery_type":"recent_60d","category":"notice_dividend","category_label":"分红公告","thscode":"600887.SH","code":"600887","name":"伊利股份","date":"2026-10-30","detected_at":"2026-12-22 09:08:54","title":"伊利股份：内蒙古伊利实业集团股份有限公司关于2026年中期利润分配预案的公告","summary":"近60日相关公告（同花顺金融数据API）","url":"http://news.10jqka.com.cn/field/sn/20261030/60350867.shtml","severity":"info","read":true},{"id":"recent_notice::fuyao_60323591","discovery_type":"recent_60d","category":"notice_charter","category_label":"公司章程","thscode":"601318.SH","code":"601318","name":"中国平安","date":"2026-10-29","detected_at":"2026-12-22 09:08:54","title":"中国平安：中国平安关于修订公司章程的公告","summary":"近60日相关公告（同花顺金融数据API）","url":"http://news.10jqka.com.cn/field/sn/20261029/60323591.shtml","severity":"info","read":true}],"dynamic_notices_by_stock":{"601398.SH":[{"title":"工商银行：工商银行关于境内优先股“工行优1”股息派发实施的公告","date":"2026-11-13","url":"http://news.10jqka.com.cn/field/sn/20261113/60531747.shtml","tag":"分红公告","art_code":"60531747","is_live_new":false}],"600600.SH":[{"title":"青岛啤酒：青岛啤酒股份有限公司章程","date":"2026-06-27","url":"http://news.10jqka.com.cn/field/sn/20260627/58672603.shtml","tag":"公司章程","art_code":"58672603","is_live_new":false}],"601899.SH":[{"title":"紫金矿业：紫金矿业集团股份有限公司关于2023年股票期权激励计划第二个行权期行权条件成就的公告","date":"2026-11-14","url":"http://news.10jqka.com.cn/field/sn/20261114/60547259.shtml","tag":"承诺规划","art_code":"60547259","is_live_new":false},{"title":"紫金矿业：紫金矿业集团股份有限公司关于变更注册资本并修订《公司章程》的公告","date":"2026-11-14","url":"http://news.10jqka.com.cn/field/sn/20261114/60547257.shtml","tag":"公司章程","art_code":"60547257","is_live_new":false},{"title":"紫金矿业：紫金矿业集团股份有限公司章程（2026年11月12日）","date":"2026-11-14","url":"http://news.10jqka.com.cn/field/sn/20261114/60547255.shtml","tag":"公司章程","art_code":"60547255","is_live_new":false}],"600452.SH":[{"title":"涪陵电力：涪陵电力关于2026年中期利润分配方案的公告","date":"2026-08-21","url":"http://news.10jqka.com.cn/field/sn/20260821/59351173.shtml","tag":"分红公告","art_code":"59351173","is_live_new":false}],"600938.SH":[{"title":"中国海油：中国海洋石油有限公司关于2026年度“提质增效重回报”2.0行动方案的公告","date":"2026-10-31","url":"http://news.10jqka.com.cn/field/sn/20261031/60382149.shtml","tag":"承诺规划","art_code":"60382149","is_live_new":false},{"title":"中国海油：中国海洋石油有限公司2026年A股中期股息分派实施公告","date":"2026-10-09","url":"http://news.10jqka.com.cn/field/sn/20261009/60097683.shtml","tag":"分红公告","art_code":"60097683","is_live_new":false},{"title":"中国海油：中国海洋石油有限公司2026年中期股息分配方案的公告","date":"2026-08-27","url":"http://news.10jqka.com.cn/field/sn/20260827/59480733.shtml","tag":"分红公告","art_code":"59480733","is_live_new":false},{"title":"中国海油：中国海洋石油有限公司2025年A股末期股息分派实施公告","date":"2026-07-03","url":"http://news.10jqka.com.cn/field/sn/20260703/58759849.shtml","tag":"分红公告","art_code":"58759849","is_live_new":false}],"000895.SZ":[{"title":"双汇发展：《公司章程》修订对照表（2026年11月）","date":"2026-12-01","url":"http://news.10jqka.com.cn/field/sn/20261201/60711031.shtml","tag":"公司章程","art_code":"60711031","is_live_new":false},{"title":"双汇发展：公司章程（2026年11月）","date":"2026-12-01","url":"http://news.10jqka.com.cn/field/sn/20261201/60711007.shtml","tag":"公司章程","art_code":"60711007","is_live_new":false}],"000933.SZ":[{"title":"神火股份：河南神火煤电股份有限公司关于2026年限制性股票激励计划首次授予登记完成的公告","date":"2026-11-11","url":"http://news.10jqka.com.cn/field/sn/20261111/60507737.shtml","tag":"承诺规划","art_code":"60507737","is_live_new":false},{"title":"神火股份：河南神火煤电股份有限公司关于调整2026年限制性股票激励计划相关事项的公告","date":"2026-09-30","url":"http://news.10jqka.com.cn/field/sn/20260930/60040119.shtml","tag":"承诺规划","art_code":"60040119","is_live_new":false},{"title":"神火股份：河南神火煤电股份有限公司董事会薪酬与考核委员会关于公司2026年限制性股票激励计划调整及首次授予事项的核查意见","date":"2026-09-30","url":"http://news.10jqka.com.cn/field/sn/20260930/60040099.shtml","tag":"承诺规划","art_code":"60040099","is_live_new":false},{"title":"神火股份：河南神火煤电股份有限公司关于向2026年限制性股票激励计划激励对象首次授予限制性股票公告","date":"2026-09-30","url":"http://news.10jqka.com.cn/field/sn/20260930/60040003.shtml","tag":"承诺规划","art_code":"60040003","is_live_new":false},{"title":"神火股份：河南神火煤电股份有限公司董事会薪酬与考核委员会关于公司2026年限制性股票激励计划首次授予激励对象名单公示情况说明及核查意见","date":"2026-09-08","url":"http://news.10jqka.com.cn/field/sn/20260908/59689285.shtml","tag":"承诺规划","art_code":"59689285","is_live_new":false}],"600887.SH":[{"title":"伊利股份：内蒙古伊利实业集团股份有限公司关于调整2026年中期利润分配现金分红总额的公告","date":"2026-12-10","url":"http://news.10jqka.com.cn/field/sn/20261210/60812219.shtml","tag":"分红公告","art_code":"60812219","is_live_new":false},{"title":"伊利股份：华泰联合证券有限责任公司关于内蒙古伊利实业集团股份有限公司差异化分红事项的核查意见","date":"2026-12-10","url":"http://news.10jqka.com.cn/field/sn/20261210/60812231.shtml","tag":"分红公告","art_code":"60812231","is_live_new":false},{"title":"伊利股份：内蒙古伊利实业集团股份有限公司关于2026年中期利润分配预案的公告","date":"2026-10-30","url":"http://news.10jqka.com.cn/field/sn/20261030/60350867.shtml","tag":"分红公告","art_code":"60350867","is_live_new":false}],"601318.SH":[{"title":"中国平安：中国平安关于修订公司章程的公告","date":"2026-10-29","url":"http://news.10jqka.com.cn/field/sn/20261029/60323591.shtml","tag":"公司章程","art_code":"60323591","is_live_new":false},{"title":"中国平安：中国平安2026年中期利润分配方案公告","date":"2026-08-21","url":"http://news.10jqka.com.cn/field/sn/20260821/59358471.shtml","tag":"分红公告","art_code":"59358471","is_live_new":false}],"001286.SZ":[],"600916.SH":[{"title":"中国黄金：中国黄金集团黄金珠宝股份有限公司关于2026年度中期分红方案的公告","date":"2026-08-31","url":"http://news.10jqka.com.cn/field/sn/20260831/59573307.shtml","tag":"分红公告","art_code":"59573307","is_live_new":false},{"title":"中国黄金：中国黄金集团黄金珠宝股份有限公司关于修订《公司章程》的公告","date":"2026-08-31","url":"http://news.10jqka.com.cn/field/sn/20260831/59573099.shtml","tag":"公司章程","art_code":"59573099","is_live_new":false},{"title":"中国黄金：《中国黄金集团黄金珠宝股份有限公司公司章程》","date":"2026-08-31","url":"http://news.10jqka.com.cn/field/sn/20260831/59574431.shtml","tag":"公司章程","art_code":"59574431","is_live_new":false}]}}}/*__SNAPSHOT_END__*/;
+  </script>
+  <script>
+    (function () {
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 8;
+      const REFRESH_SECONDS = 30;
+      const UPDATES_REFRESH_MS = 300000; // 5 minutes
+
+      const state = {
+        quotes: null,
+        dividends: null,
+        updates: null,
+        prevPrices: {},
+        viewMode: "cards",
+        sortKey: "ttm_yield",
+        sortAsc: false,
+        selectedStock: "ALL",
+        yearFilter: "ALL",
+        onlyImplemented: false,
+        updateFilter: "ALL",
+        updatesExpanded: false,
+        countdown: REFRESH_SECONDS,
+        autoRefresh: true,
+        isFetchingQuotes: false,
+        isScanningUpdates: false,
+        runtimeMode: "pages",
+        isFileMode: window.location.protocol === "file:"
+      };
+
+      const LOCAL_STATE_KEY = "ashare_dividend_monitor_state_v1";
+      const RECENT_WINDOW_DAYS = 60;
+      const NOTICE_KEYWORDS = [
+        "分红", "利润分配", "派息", "股息", "回报规划", "未来三年",
+        "提质增效", "重回报", "质量回报双提升", "估值提升", "公司章程", "激励计划"
+      ];
+      const NOTICE_EXCLUDE = ["自查报告", "自主行权", "行权结果", "行权价格", "法律意见书"];
+      const COMMITMENT_KEYWORDS = ["回报规划", "未来三年", "提质增效", "重回报", "质量回报双提升", "估值提升", "激励计划"];
+      const DIVIDEND_KEYWORDS = ["分红", "利润分配", "派息", "股息"];
+      let _jsonpSeq = 0;
+
+      function safeNumOrNull(val) {
+        if (val === null || val === undefined || val === "" || val === "-") return null;
+        const n = Number(val);
+        return Number.isFinite(n) ? n : null;
+      }
+
+      function nowBeijing() {
+        const nowMs = Date.now();
+        const bj = new Date(nowMs + 8 * 3600 * 1000);
+        const y = bj.getUTCFullYear();
+        const m = String(bj.getUTCMonth() + 1).padStart(2, "0");
+        const d = String(bj.getUTCDate()).padStart(2, "0");
+        const hh = String(bj.getUTCHours()).padStart(2, "0");
+        const mm = String(bj.getUTCMinutes()).padStart(2, "0");
+        const ss = String(bj.getUTCSeconds()).padStart(2, "0");
+        const dow = bj.getUTCDay();
+        const hm = bj.getUTCHours() * 60 + bj.getUTCMinutes();
+        let session = "已收盘";
+        if (dow === 0 || dow === 6) session = "周末休市";
+        else if (hm < 9 * 60 + 15) session = "盘前";
+        else if (hm < 9 * 60 + 30) session = "集合竞价";
+        else if (hm <= 11 * 60 + 30) session = "上午盘中";
+        else if (hm < 13 * 60) session = "午间休市";
+        else if (hm <= 15 * 60) session = "下午盘中";
+        return {
+          dateObj: bj,
+          today_str: `${y}-${m}-${d}`,
+          fetched_at: `${y}-${m}-${d} ${hh}:${mm}:${ss}`,
+          fetched_ts_ms: nowMs,
+          market_session: session
+        };
+      }
+
+      function bjDateOffsetStr(daysDelta) {
+        const bj = new Date(Date.now() + 8 * 3600 * 1000 + daysDelta * 86400 * 1000);
+        return `${bj.getUTCFullYear()}-${String(bj.getUTCMonth() + 1).padStart(2, "0")}-${String(bj.getUTCDate()).padStart(2, "0")}`;
+      }
+
+      function getTrackedStocksMeta() {
+        const raw = (state.quotes && state.quotes.stocks)
+          || (window.__FALLBACK_DATA__ && window.__FALLBACK_DATA__.quotes && window.__FALLBACK_DATA__.quotes.stocks)
+          || [];
+        return raw.map((s) => {
+          const exchange = (s.exchange || (s.thscode || "").split(".")[1] || (String(s.code).startsWith("6") ? "SH" : "SZ")).toUpperCase();
+          const code = String(s.code || (s.thscode || "").split(".")[0]);
+          const thscode = s.thscode || `${code}.${exchange}`;
+          return {
+            thscode,
+            code,
+            name: s.name,
+            industry: s.industry || "",
+            exchange,
+            em_secid: `${exchange === "SH" ? "1" : "0"}.${code}`,
+            qt_code: `${exchange.toLowerCase()}${code}`
+          };
+        });
+      }
+
+      function fetchWithTimeout(url, options = {}, timeoutMs = 5000) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        return fetch(url, { ...options, signal: ctrl.signal }).finally(() => clearTimeout(timer));
+      }
+
+      function loadJsonp(url, cbParam = "cb", timeoutMs = 8000) {
+        return new Promise((resolve, reject) => {
+          const cbName = `__ashareJsonp_${Date.now()}_${++_jsonpSeq}`;
+          const sep = url.includes("?") ? "&" : "?";
+          const script = document.createElement("script");
+          let done = false;
+          const cleanup = () => {
+            if (script.parentNode) script.parentNode.removeChild(script);
+            try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          };
+          const timer = setTimeout(() => {
+            if (done) return;
+            done = true;
+            cleanup();
+            reject(new Error("JSONP timeout"));
+          }, timeoutMs);
+          window[cbName] = (data) => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            cleanup();
+            resolve(data);
+          };
+          script.onerror = () => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            cleanup();
+            reject(new Error("JSONP load error"));
+          };
+          script.src = `${url}${sep}${cbParam}=${encodeURIComponent(cbName)}`;
+          document.head.appendChild(script);
+        });
+      }
+
+      function loadScriptGbk(url, timeoutMs = 7000) {
+        return new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.charset = "gbk";
+          let done = false;
+          const cleanup = () => {
+            if (script.parentNode) script.parentNode.removeChild(script);
+          };
+          const timer = setTimeout(() => {
+            if (done) return;
+            done = true;
+            cleanup();
+            reject(new Error("Script timeout"));
+          }, timeoutMs);
+          script.onload = () => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            cleanup();
+            resolve();
+          };
+          script.onerror = () => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            cleanup();
+            reject(new Error("Script load error"));
+          };
+          script.src = url;
+          document.head.appendChild(script);
+        });
+      }
+
+      async function runWithConcurrency(items, limit, worker) {
+        const results = new Array(items.length);
+        let idx = 0;
+        const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+          while (idx < items.length) {
+            const cur = idx++;
+            results[cur] = await worker(items[cur], cur);
+          }
+        });
+        await Promise.all(runners);
+        return results;
+      }
+
+      function isRelevantNotice(title) {
+        if (!title || NOTICE_EXCLUDE.some((ex) => title.includes(ex))) return false;
+        return NOTICE_KEYWORDS.some((k) => title.includes(k));
+      }
+
+      function classifyNotice(title) {
+        if (COMMITMENT_KEYWORDS.some((k) => title.includes(k))) return ["notice_commitment", "承诺规划"];
+        if (DIVIDEND_KEYWORDS.some((k) => title.includes(k))) return ["notice_dividend", "分红公告"];
+        return ["notice_charter", "公司章程"];
+      }
+
+      function parseDatePrefix(val) {
+        if (!val) return null;
+        const s = String(val).trim();
+        if (s.length >= 10 && s[4] === "-" && s[7] === "-") return s.slice(0, 10);
+        return null;
+      }
+
+      function round6(n) {
+        return Math.round(n * 1e6) / 1e6;
+      }
+
+      function loadLocalMonitorState() {
+        try {
+          const raw = localStorage.getItem(LOCAL_STATE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return {
+          initialized: false,
+          last_checked_at: null,
+          known_dividends: {},
+          known_notices: {},
+          live_diffs: []
+        };
+      }
+
+      function saveLocalMonitorState(st) {
+        try {
+          localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(st));
+        } catch (e) {}
+      }
+
+      function divFingerprint(ev) {
+        return {
+          progress: ev.progress || "",
+          status_badge: ev.status_badge || "",
+          impl_plan: ev.impl_plan || "",
+          pretax_per10: ev.pretax_per10 === undefined ? null : ev.pretax_per10,
+          notice_date: ev.notice_date || "",
+          record_date: ev.record_date || "",
+          ex_date: ev.ex_date || "",
+          is_implemented: Boolean(ev.is_implemented)
+        };
+      }
+
+      async function fetchQuotesDirectBrowser() {
+        const metas = getTrackedStocksMeta();
+        if (!metas.length) throw new Error("No tracked stocks available");
+        const secids = metas.map((m) => m.em_secid).join(",");
+        const emUrl = `https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&invt=2&fields=f12,f14,f2,f3,f4,f5,f6,f15,f16,f17,f18,f9,f23,f20&secids=${encodeURIComponent(secids)}`;
+
+        let activeSource = "";
+        let stocksData = null;
+
+        try {
+          let emData = null;
+          try {
+            const resp = await fetchWithTimeout(emUrl, { cache: "no-store" }, 5000);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            emData = await resp.json();
+          } catch (e) {
+            emData = await loadJsonp(emUrl, "cb", 6500);
+          }
+          const diff = (emData && emData.data && emData.data.diff) || [];
+          const byCode = {};
+          diff.forEach((it) => { if (it && it.f12) byCode[String(it.f12)] = it; });
+          if (Object.keys(byCode).length < metas.length) {
+            throw new Error(`Eastmoney returned ${Object.keys(byCode).length}/${metas.length}`);
+          }
+          stocksData = metas.map((meta) => {
+            const it = byCode[meta.code];
+            const volLots = safeNumOrNull(it.f5);
+            return {
+              thscode: meta.thscode,
+              code: meta.code,
+              name: meta.name,
+              industry: meta.industry,
+              exchange: meta.exchange,
+              last_price: safeNumOrNull(it.f2),
+              price_change_pct: safeNumOrNull(it.f3),
+              price_change: safeNumOrNull(it.f4),
+              volume: volLots !== null ? volLots * 100 : null,
+              turnover: safeNumOrNull(it.f6),
+              high_price: safeNumOrNull(it.f15),
+              low_price: safeNumOrNull(it.f16),
+              open_price: safeNumOrNull(it.f17),
+              prev_close: safeNumOrNull(it.f18),
+              pe_ttm: safeNumOrNull(it.f9),
+              pb_mrq: safeNumOrNull(it.f23),
+              market_cap: safeNumOrNull(it.f20)
+            };
+          });
+          activeSource = "东方财富实时行情 (HTTPS 直连)";
+        } catch (emErr) {
+          const qtCodes = metas.map((m) => m.qt_code).join(",");
+          await loadScriptGbk(`https://qt.gtimg.cn/q=${encodeURIComponent(qtCodes)}&_=${Date.now()}`, 7000);
+          stocksData = metas.map((meta) => {
+            const raw = window[`v_${meta.qt_code}`];
+            if (!raw) throw new Error(`Missing Tencent quote for ${meta.qt_code}`);
+            const p = String(raw).split("~");
+            if (p.length <= 46) throw new Error(`Invalid Tencent quote for ${meta.qt_code}`);
+            const volLots = safeNumOrNull(p[6]);
+            const turnoverWan = safeNumOrNull(p[37]);
+            const capYi = safeNumOrNull(p[45]);
+            return {
+              thscode: meta.thscode,
+              code: meta.code,
+              name: meta.name,
+              industry: meta.industry,
+              exchange: meta.exchange,
+              last_price: safeNumOrNull(p[3]),
+              prev_close: safeNumOrNull(p[4]),
+              open_price: safeNumOrNull(p[5]),
+              volume: volLots !== null ? volLots * 100 : null,
+              turnover: turnoverWan !== null ? turnoverWan * 10000 : null,
+              price_change: safeNumOrNull(p[31]),
+              price_change_pct: safeNumOrNull(p[32]),
+              high_price: safeNumOrNull(p[33]),
+              low_price: safeNumOrNull(p[34]),
+              pe_ttm: safeNumOrNull(p[39]),
+              pb_mrq: safeNumOrNull(p[46]),
+              market_cap: capYi !== null ? capYi * 1e8 : null
+            };
+          });
+          activeSource = "腾讯财经实时行情 (HTTPS 直连备源)";
+        }
+
+        const now = nowBeijing();
+        return {
+          ok: true,
+          active_source: activeSource,
+          primary_api_status: {
+            name: "浏览器直连行情",
+            configured: false,
+            ok: true,
+            detail: activeSource,
+            next_retry_in_sec: 0
+          },
+          fetched_at: now.fetched_at,
+          fetched_ts_ms: now.fetched_ts_ms,
+          market_session: now.market_session,
+          refresh_interval_sec: REFRESH_SECONDS,
+          stocks: stocksData
+        };
+      }
+
+      async function fetchEastmoneyDividendProfileBrowser(meta, threeYearsAgo, oneYearAgo, commitment) {
+        const qs = new URLSearchParams({
+          sortColumns: "REPORT_DATE",
+          sortTypes: "-1",
+          pageSize: "15",
+          pageNumber: "1",
+          reportName: "RPT_SHAREBONUS_DET",
+          columns: "SECURITY_CODE,SECURITY_NAME_ABBR,REPORT_DATE,IMPL_PLAN_PROFILE,PRETAX_BONUS_RMB,BONUS_RATIO,IT_RATIO,EX_DIVIDEND_DATE,EQUITY_RECORD_DATE,PLAN_NOTICE_DATE,ASSIGN_PROGRESS,BASIC_EPS",
+          filter: `(SECURITY_CODE="${meta.code}")`
+        });
+        const url = `https://datacenter-web.eastmoney.com/api/data/v1/get?${qs.toString()}`;
+        const data = await loadJsonp(url, "callback", 9000);
+        const rawRows = (data && data.result && data.result.data) || [];
+
+        const events = [];
+        for (const r of rawRows) {
+          const reportDate = parseDatePrefix(r.REPORT_DATE);
+          const noticeDate = parseDatePrefix(r.PLAN_NOTICE_DATE);
+          const recordDate = parseDatePrefix(r.EQUITY_RECORD_DATE);
+          const exDate = parseDatePrefix(r.EX_DIVIDEND_DATE);
+          const progress = String(r.ASSIGN_PROGRESS || "").trim();
+          let implPlan = String(r.IMPL_PLAN_PROFILE || "").trim();
+          const pretaxPer10 = safeNumOrNull(r.PRETAX_BONUS_RMB);
+          const bonusPer10 = safeNumOrNull(r.BONUS_RATIO);
+          const transferPer10 = safeNumOrNull(r.IT_RATIO);
+          const eps = safeNumOrNull(r.BASIC_EPS);
+
+          let inWindow = false;
+          if (exDate && exDate >= threeYearsAgo) inWindow = true;
+          else if (!exDate && reportDate && reportDate >= "2024-01-01") inWindow = true;
+          else if (reportDate && reportDate >= "2023-12-31" && (exDate === null || exDate >= threeYearsAgo)) inWindow = true;
+          if (!inWindow) continue;
+
+          let isImplemented = (progress === "实施分配") && (pretaxPer10 !== null);
+          let dps = (isImplemented && pretaxPer10 !== null) ? round6(pretaxPer10 / 10) : 0;
+          let statusBadge = progress || "未知";
+          let note = "";
+
+          if (meta.thscode === "601899.SH" && reportDate === "2026-06-30" && progress === "预披露") {
+            isImplemented = false;
+            dps = 0;
+            statusBadge = "预披露(已超额兑现)";
+            note = "2026-03-21 预告中期每10股不少于3.80元；实际已按2026一季报基准每10股派4.20元于2026-08-21实施完毕，此处不重复计入总额。";
+          } else if (meta.thscode === "000895.SZ" && reportDate === "2026-06-30" && progress === "预披露") {
+            isImplemented = false;
+            dps = 0;
+            statusBadge = "中期不分配";
+            implPlan = "2026年半年度不派发现金红利、不送股、不转增（半年报决议）";
+            note = "2026-03-25 曾授权中期分红上限；2026-08-29 半年报因低猪价淡储冻品阶段性占压资金，正式决定2026中期不派息。";
+          }
+
+          const exYear = exDate ? exDate.slice(0, 4) : (reportDate ? reportDate.slice(0, 4) : "");
+          events.push({
+            thscode: meta.thscode,
+            code: meta.code,
+            name: meta.name,
+            report_date: reportDate,
+            impl_plan: implPlan,
+            pretax_per10: pretaxPer10,
+            dps,
+            bonus_per10: bonusPer10,
+            transfer_per10: transferPer10,
+            notice_date: noticeDate,
+            record_date: recordDate,
+            ex_date: exDate,
+            ex_year: exYear,
+            progress,
+            status_badge: statusBadge,
+            is_implemented: isImplemented,
+            eps,
+            note
+          });
+        }
+
+        events.sort((a, b) => {
+          const ea = a.ex_date || "9999-99-99";
+          const eb = b.ex_date || "9999-99-99";
+          if (eb !== ea) return eb.localeCompare(ea);
+          return (b.report_date || "").localeCompare(a.report_date || "");
+        });
+
+        const implEvents = events.filter((e) => e.is_implemented && e.dps > 0);
+        const ttmDps = round6(implEvents.filter((e) => e.ex_date && e.ex_date >= oneYearAgo).reduce((a, e) => a + e.dps, 0));
+        const fy2025Dps = round6(implEvents.filter((e) => e.report_date && e.report_date.startsWith("2025-")).reduce((a, e) => a + e.dps, 0));
+        const threeYearTotalDps = round6(implEvents.reduce((a, e) => a + e.dps, 0));
+        const yearlyTotals = { "2024": 0, "2025": 0, "2026": 0 };
+        implEvents.forEach((e) => {
+          if (Object.prototype.hasOwnProperty.call(yearlyTotals, e.ex_year)) {
+            yearlyTotals[e.ex_year] = round6(yearlyTotals[e.ex_year] + e.dps);
+          }
+        });
+
+        return {
+          thscode: meta.thscode,
+          code: meta.code,
+          name: meta.name,
+          industry: meta.industry,
+          ttm_dps: ttmDps,
+          fy2025_dps: fy2025Dps,
+          three_year_total_dps: threeYearTotalDps,
+          three_year_count: implEvents.length,
+          latest_ex_date: implEvents[0] ? implEvents[0].ex_date : null,
+          latest_impl_plan: implEvents[0] ? implEvents[0].impl_plan : null,
+          yearly_totals: yearlyTotals,
+          fuyao_event_count: null,
+          events,
+          commitment: commitment || {}
+        };
+      }
+
+      async function fetchEastmoneyNoticesBrowser(meta) {
+        const qs = new URLSearchParams({
+          sr: "-1",
+          page_size: "25",
+          page_index: "1",
+          ann_type: "A",
+          client_source: "web",
+          stock_list: meta.code,
+          f_node: "0",
+          s_node: "0"
+        });
+        const url = `https://np-anotice-stock.eastmoney.com/api/security/ann?${qs.toString()}`;
+        let data = null;
+        try {
+          const resp = await fetchWithTimeout(url, { cache: "no-store" }, 6500);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          data = await resp.json();
+        } catch (e) {
+          data = await loadJsonp(url, "cb", 7500);
+        }
+        const list = (data && data.data && data.data.list) || [];
+        const out = [];
+        for (const it of list) {
+          const title = String(it.title || "").trim();
+          const artCode = String(it.art_code || "").trim();
+          const dt = String(it.notice_date || "").slice(0, 10);
+          if (!title || !artCode || !isRelevantNotice(title)) continue;
+          const [cat, catLabel] = classifyNotice(title);
+          out.push({
+            id: artCode,
+            art_code: artCode,
+            thscode: meta.thscode,
+            code: meta.code,
+            name: meta.name,
+            title,
+            date: dt,
+            url: `https://data.eastmoney.com/notices/detail/${meta.code}/${artCode}.html`,
+            category: cat,
+            category_label: catLabel,
+            source: "东方财富官方公告"
+          });
+        }
+        return out;
+      }
+
+      async function scanNonPriceUpdatesDirectBrowser(manual = false) {
+        if (!state.isFileMode) {
+          try {
+            const snapResp = await fetchWithTimeout(`./data/snapshot_fallback.json?t=${Date.now()}`, { cache: "no-store" }, 6000);
+            if (snapResp.ok) {
+              const snap = await snapResp.json();
+              if (snap && snap.dividends && snap.dividends.ok) {
+                const prevTs = (state.dividends && state.dividends.fetched_at) || "";
+                if (!prevTs || (snap.dividends.fetched_at || "") >= prevTs) {
+                  state.dividends = snap.dividends;
+                }
+              }
+              if (snap && snap.updates && snap.updates.ok && !state.updates) {
+                state.updates = snap.updates;
+              }
+            }
+          } catch (e) {}
+        }
+
+        const metas = getTrackedStocksMeta();
+        if (!metas.length) return null;
+
+        const now = nowBeijing();
+        const nowStr = now.fetched_at;
+        const todayStr = now.today_str;
+        const threeYearsAgo = bjDateOffsetStr(-(365 * 3 + 1));
+        const oneYearAgo = bjDateOffsetStr(-365);
+        const recentCutoff = bjDateOffsetStr(-RECENT_WINDOW_DAYS);
+        const existingDivMap = (state.dividends && state.dividends.stocks) || {};
+
+        const divStocksMap = { ...existingDivMap };
+        let divSuccessCount = 0;
+        await runWithConcurrency(metas, 4, async (meta) => {
+          try {
+            const commitment = (existingDivMap[meta.thscode] && existingDivMap[meta.thscode].commitment) || {};
+            const prof = await fetchEastmoneyDividendProfileBrowser(meta, threeYearsAgo, oneYearAgo, commitment);
+            divStocksMap[meta.thscode] = prof;
+            divSuccessCount += 1;
+          } catch (e) {}
+        });
+
+        const noticesByStock = {};
+        await runWithConcurrency(metas, 4, async (meta) => {
+          try {
+            noticesByStock[meta.thscode] = await fetchEastmoneyNoticesBrowser(meta);
+          } catch (e) {
+            noticesByStock[meta.thscode] = [];
+          }
+        });
+
+        if (divSuccessCount > 0) {
+          const orderedDivStocks = {};
+          metas.forEach((m) => { if (divStocksMap[m.thscode]) orderedDivStocks[m.thscode] = divStocksMap[m.thscode]; });
+          state.dividends = {
+            ok: true,
+            window_from: threeYearsAgo,
+            window_to: todayStr,
+            ttm_from: oneYearAgo,
+            fetched_at: nowStr,
+            dividend_source: "东方财富分红数据库 (HTTPS 直连) + 官方公告",
+            stocks: orderedDivStocks
+          };
+        }
+
+        const st = loadLocalMonitorState();
+        const knownDivs = st.known_dividends || (st.known_dividends = {});
+        const knownNotices = st.known_notices || (st.known_notices = {});
+        const liveDiffs = Array.isArray(st.live_diffs) ? st.live_diffs : (st.live_diffs = []);
+        const isInitial = !st.initialized;
+        const newDiffsThisScan = [];
+        const nowEpoch = Math.floor(Date.now() / 1000);
+
+        for (const meta of metas) {
+          const sDiv = divStocksMap[meta.thscode] || {};
+          for (const ev of (sDiv.events || [])) {
+            const key = `${meta.thscode}::${ev.report_date || "unknown"}`;
+            const fp = divFingerprint(ev);
+            const oldFp = knownDivs[key];
+            if (!oldFp) {
+              knownDivs[key] = fp;
+              if (!isInitial) {
+                newDiffsThisScan.push({
+                  id: `div_new::${key}::${nowEpoch}`,
+                  discovery_type: "live_diff",
+                  category: "dividend_new",
+                  category_label: "新增分红方案",
+                  thscode: meta.thscode,
+                  code: meta.code,
+                  name: meta.name,
+                  date: ev.ex_date || ev.notice_date || ev.report_date || todayStr,
+                  detected_at: nowStr,
+                  title: `新发现 ${ev.report_date} 分红记录：${ev.impl_plan}`,
+                  summary: `状态: ${ev.status_badge} · 除权日: ${ev.ex_date || "待定"} · 公告日: ${ev.notice_date || "--"}`,
+                  url: "",
+                  severity: "high",
+                  read: false
+                });
+              }
+            } else if (JSON.stringify(oldFp) !== JSON.stringify(fp)) {
+              const changes = [];
+              if (oldFp.status_badge !== fp.status_badge) changes.push(`进度 ${oldFp.status_badge || "无"} → ${fp.status_badge}`);
+              if (oldFp.ex_date !== fp.ex_date) changes.push(`除权日 ${oldFp.ex_date || "待定"} → ${fp.ex_date || "待定"}`);
+              if (oldFp.record_date !== fp.record_date) changes.push(`登记日 ${oldFp.record_date || "待定"} → ${fp.record_date || "待定"}`);
+              if (oldFp.impl_plan !== fp.impl_plan) changes.push(`方案更新为 ${fp.impl_plan}`);
+              knownDivs[key] = fp;
+              if (changes.length && !isInitial) {
+                newDiffsThisScan.push({
+                  id: `div_chg::${key}::${nowEpoch}`,
+                  discovery_type: "live_diff",
+                  category: "dividend_changed",
+                  category_label: "派息进度变更",
+                  thscode: meta.thscode,
+                  code: meta.code,
+                  name: meta.name,
+                  date: ev.ex_date || ev.notice_date || todayStr,
+                  detected_at: nowStr,
+                  title: `${ev.report_date} 派息事件更新：${changes.join("；")}`,
+                  summary: `当前方案: ${ev.impl_plan}（${ev.status_badge}）`,
+                  url: "",
+                  severity: "high",
+                  read: false
+                });
+              }
+            }
+          }
+        }
+
+        for (const meta of metas) {
+          for (const nt of (noticesByStock[meta.thscode] || [])) {
+            if (!knownNotices[nt.id]) {
+              knownNotices[nt.id] = {
+                thscode: meta.thscode,
+                title: nt.title,
+                date: nt.date,
+                url: nt.url,
+                category: nt.category,
+                first_seen: nowStr
+              };
+              if (!isInitial) {
+                newDiffsThisScan.push({
+                  id: `notice::${nt.id}`,
+                  discovery_type: "live_diff",
+                  category: nt.category,
+                  category_label: nt.category_label,
+                  thscode: meta.thscode,
+                  code: meta.code,
+                  name: meta.name,
+                  date: nt.date,
+                  detected_at: nowStr,
+                  title: nt.title,
+                  summary: `自动巡检发现新公告（${nt.source}）`,
+                  url: nt.url,
+                  severity: (nt.category === "notice_commitment" || nt.category === "notice_dividend") ? "high" : "info",
+                  read: false
+                });
+              }
+            }
+          }
+        }
+
+        if (newDiffsThisScan.length) {
+          const existingIds = new Set(liveDiffs.map((x) => x.id));
+          newDiffsThisScan.forEach((it) => {
+            if (!existingIds.has(it.id)) liveDiffs.unshift(it);
+          });
+          st.live_diffs = liveDiffs.slice(0, 100);
+        }
+
+        st.initialized = true;
+        st.last_checked_at = nowStr;
+        saveLocalMonitorState(st);
+
+        const liveNoticeIds = new Set(st.live_diffs.filter((x) => String(x.id).startsWith("notice::")).map((x) => String(x.id).replace("notice::", "")));
+        const recentItems = [];
+
+        for (const meta of metas) {
+          const sDiv = divStocksMap[meta.thscode] || {};
+          for (const ev of (sDiv.events || [])) {
+            const evDt = ev.ex_date || ev.notice_date || "";
+            if (ev.is_implemented && evDt >= recentCutoff) {
+              recentItems.push({
+                id: `recent_ex::${meta.thscode}::${ev.report_date}`,
+                discovery_type: "recent_60d",
+                category: "dividend_recent",
+                category_label: "近期派息除权",
+                thscode: meta.thscode,
+                code: meta.code,
+                name: meta.name,
+                date: evDt,
+                detected_at: nowStr,
+                title: `${ev.report_date} 利润分配实施：${ev.impl_plan}`,
+                summary: `股权登记日 ${ev.record_date || "--"} · 除权除息日 ${ev.ex_date || "--"} · 每股派 ${ev.dps} 元`,
+                url: "",
+                severity: "info",
+                read: true
+              });
+            }
+          }
+          for (const nt of (noticesByStock[meta.thscode] || [])) {
+            if (nt.date >= recentCutoff && !liveNoticeIds.has(nt.id)) {
+              recentItems.push({
+                id: `recent_notice::${nt.id}`,
+                discovery_type: "recent_60d",
+                category: nt.category,
+                category_label: nt.category_label,
+                thscode: meta.thscode,
+                code: meta.code,
+                name: meta.name,
+                date: nt.date,
+                detected_at: nowStr,
+                title: nt.title,
+                summary: `近60日相关公告（${nt.source}）`,
+                url: nt.url,
+                severity: "info",
+                read: true
+              });
+            }
+          }
+        }
+
+        recentItems.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        const allItems = [...st.live_diffs, ...recentItems];
+        const unreadCount = st.live_diffs.filter((x) => !x.read).length;
+        const perStockUnread = {};
+        metas.forEach((m) => { perStockUnread[m.thscode] = 0; });
+        st.live_diffs.forEach((x) => {
+          if (!x.read && Object.prototype.hasOwnProperty.call(perStockUnread, x.thscode)) {
+            perStockUnread[x.thscode] += 1;
+          }
+        });
+
+        const dynamicNoticesByStock = {};
+        metas.forEach((m) => {
+          dynamicNoticesByStock[m.thscode] = (noticesByStock[m.thscode] || []).slice(0, 6).map((nt) => ({
+            title: nt.title,
+            date: nt.date,
+            url: nt.url,
+            tag: nt.category_label,
+            art_code: nt.art_code,
+            is_live_new: liveNoticeIds.has(nt.id)
+          }));
+        });
+
+        return {
+          ok: true,
+          checked_at: nowStr,
+          recent_cutoff: recentCutoff,
+          next_auto_check_sec: UPDATES_REFRESH_MS / 1000,
+          stocks_scanned: metas.length,
+          unread_count: unreadCount,
+          live_diff_count: st.live_diffs.length,
+          recent_count: recentItems.length,
+          total_count: allItems.length,
+          new_in_this_scan: newDiffsThisScan.length,
+          per_stock_unread: perStockUnread,
+          items: allItems.slice(0, 60),
+          dynamic_notices_by_stock: dynamicNoticesByStock
+        };
+      }
+
+      const el = (id) => document.getElementById(id);
+
+      function showToast(msg, durationMs = 4200) {
+        const bar = el("toastBar");
+        bar.textContent = msg;
+        bar.style.display = "flex";
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => { bar.style.display = "none"; }, durationMs);
+      }
+
+      function fmtNum(v, digits = 2, fallback = "--") {
+        if (v === null || v === undefined || Number.isNaN(Number(v))) return fallback;
+        return Number(v).toFixed(digits);
+      }
+
+      function fmtDps(v) {
+        if (v === null || v === undefined || Number(v) === 0) return "--";
+        const n = Number(v);
+        const s = n.toFixed(5).replace(/0+$/, "").replace(/\.$/, "");
+        return s.includes(".") && s.split(".")[1].length === 1 ? s + "0" : s;
+      }
+
+      function fmtTurnover(v) {
+        if (!v) return "--";
+        const n = Number(v);
+        if (n >= 1e8) return (n / 1e8).toFixed(2) + "亿";
+        if (n >= 1e4) return (n / 1e4).toFixed(0) + "万";
+        return n.toFixed(0);
+      }
+
+      function fmtCap(v) {
+        if (!v) return "--";
+        const n = Number(v);
+        if (n >= 1e12) return (n / 1e12).toFixed(2) + "万亿";
+        if (n >= 1e8) return (n / 1e8).toFixed(0) + "亿";
+        return n.toFixed(0);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function getDirectionClass(chg) {
+        if (chg > 0) return { text: "is-up", bg: "bg-up", sign: "+" };
+        if (chg < 0) return { text: "is-down", bg: "bg-down", sign: "" };
+        return { text: "is-flat", bg: "bg-flat", sign: "" };
+      }
+
+      function getEnrichedStocks() {
+        if (!state.quotes || !state.quotes.stocks) return [];
+        const divMap = (state.dividends && state.dividends.stocks) || {};
+        const perUnread = (state.updates && state.updates.per_stock_unread) || {};
+        return state.quotes.stocks.map((q) => {
+          const d = divMap[q.thscode] || {};
+          const c = d.commitment || {};
+          const hasLivePrice = q.last_price !== null && q.last_price !== undefined && Number(q.last_price) > 0;
+          const prevClose = Number(q.prev_close) || 0;
+          const effectivePrice = hasLivePrice ? Number(q.last_price) : prevClose;
+          const isPremarketRef = !hasLivePrice && effectivePrice > 0;
+          const ttmDps = Number(d.ttm_dps) || 0;
+          const ttmYield = effectivePrice > 0 ? (ttmDps / effectivePrice) * 100 : 0;
+          return {
+            ...q,
+            effective_price: effectivePrice,
+            is_premarket_ref: isPremarketRef,
+            ttm_dps: ttmDps,
+            ttm_yield: ttmYield,
+            fy2025_dps: Number(d.fy2025_dps) || 0,
+            three_year_total_dps: Number(d.three_year_total_dps) || 0,
+            three_year_count: Number(d.three_year_count) || 0,
+            latest_ex_date: d.latest_ex_date || "--",
+            yearly_totals: d.yearly_totals || { "2024": 0, "2025": 0, "2026": 0 },
+            events: d.events || [],
+            commitment: c,
+            ratio_commitment_pct: Number(c.ratio_commitment_pct) || 0,
+            unread_updates: Number(perUnread[q.thscode] || 0)
+          };
+        });
+      }
+
+      function renderStatusBar() {
+        if (!state.quotes) return;
+        const q = state.quotes;
+        const primary = q.primary_api_status || {};
+        el("sessionText").textContent = q.market_session || "行情";
+        el("lastUpdated").textContent = (q.fetched_at || "--").slice(11) || "--:--:--";
+        el("lastUpdateCheck").textContent = (state.updates && state.updates.checked_at) ? state.updates.checked_at.slice(11) : "--:--:--";
+
+        const sDot = el("sourceDot");
+        const sText = el("sourceText");
+        const banner = el("apiBanner");
+
+        if (state.runtimeMode === "pages") {
+          const isTencent = (q.active_source || "").includes("腾讯");
+          sDot.className = "dot live";
+          sText.textContent = isTencent ? "Pages 实时直连: 腾讯财经" : "Pages 实时直连: 东方财富";
+          banner.className = "api-banner ok";
+          banner.style.display = "flex";
+          banner.innerHTML = `<span><strong>GitHub Pages 实时直连模式</strong> · 当前由浏览器通过 HTTPS 直连 <strong>${escapeHtml(q.active_source || "东方财富实时行情")}</strong> 每 30 秒刷新，GitHub Actions 定时同步基线快照，无需任何 API Key</span><span class="num">刷新间隔: 30s</span>`;
+        } else if (primary.ok) {
+          sDot.className = "dot live";
+          sText.textContent = "主源在线: 同花顺金融数据API";
+          banner.className = "api-banner ok";
+          banner.style.display = "flex";
+          banner.innerHTML = `<span><strong>同花顺金融数据 API (fuyao.aicubes.cn) 连接正常</strong> · ${q.stocks.length} 只标的实时股价每 30 秒自动同步</span><span class="num">刷新间隔: 30s</span>`;
+        } else {
+          sDot.className = "dot warn";
+          sText.textContent = q.active_source || "实时行情降级源";
+          banner.className = "api-banner";
+          banner.style.display = "flex";
+          banner.innerHTML = `<span><strong>数据源切换说明：</strong>主源「同花顺金融数据API (fuyao.aicubes.cn)」当前异常（${escapeHtml(primary.detail || "504 Gateway Timeout")}），已自动切换至 <strong>${escapeHtml(q.active_source)}</strong> 保障 30 秒实时行情不中断，后台每 60 秒自动重探主源恢复。</span><span class="num">${primary.next_retry_in_sec ? primary.next_retry_in_sec + "s 后重探主源" : ""}</span>`;
+        }
+      }
+
+      function renderKpis(items) {
+        if (!items.length) return;
+        const n = items.length;
+        const avgYield = items.reduce((acc, x) => acc + x.ttm_yield, 0) / n;
+        const topYield = [...items].sort((a, b) => b.ttm_yield - a.ttm_yield)[0];
+        const avgPct = items.reduce((acc, x) => acc + (Number(x.price_change_pct) || 0), 0) / n;
+        const upCnt = items.filter((x) => x.price_change !== null && x.price_change !== undefined && Number(x.price_change) > 0).length;
+        const downCnt = items.filter((x) => x.price_change !== null && x.price_change !== undefined && Number(x.price_change) < 0).length;
+        const flatCnt = n - upCnt - downCnt;
+
+        const ratioCommitCnt = items.filter((x) => x.commitment.has_ratio_commitment).length;
+        const amtStocks = items.filter((x) => x.commitment.has_amount_commitment).map((x) => x.name);
+        const totalEvents = items.reduce((acc, x) => acc + x.three_year_count, 0);
+
+        const latestEvent = items
+          .flatMap((x) => x.events.filter((e) => e.is_implemented && e.ex_date))
+          .sort((a, b) => (b.ex_date || "").localeCompare(a.ex_date || ""))[0];
+
+        const chgDir = getDirectionClass(avgPct);
+
+        el("kpiGrid").innerHTML = `
+          <div class="kpi-card">
+            <div class="kpi-label"><span>${n} 股等权平均动态股息率 (TTM)</span><span class="num">实时</span></div>
+            <div class="kpi-value num">${avgYield.toFixed(2)}%</div>
+            <div class="kpi-sub">最高: <strong>${escapeHtml(topYield.name)}</strong> <span class="num">${topYield.ttm_yield.toFixed(2)}%</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>组合平均涨跌幅</span><span class="num">今日</span></div>
+            <div class="kpi-value num ${chgDir.text}">${chgDir.sign}${avgPct.toFixed(2)}%</div>
+            <div class="kpi-sub">红盘 <strong class="is-up num">${upCnt}</strong> · 平盘 <strong class="num">${flatCnt}</strong> · 绿盘 <strong class="is-down num">${downCnt}</strong></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>分红承诺覆盖度</span><span>官方公告核验</span></div>
+            <div class="kpi-value num">${ratioCommitCnt}/${n} <span style="font-size:13.5px;font-weight:600;color:#475569;">含分红率底线</span></div>
+            <div class="kpi-sub">明确金额下限: <strong class="num">${amtStocks.length}/${n}</strong>${amtStocks.length ? `（${escapeHtml(amtStocks.join("、"))}）` : ""}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>近 3 年已实施分红总次数</span><span class="num">2023–2026</span></div>
+            <div class="kpi-value num">${totalEvents} <span style="font-size:13.5px;font-weight:600;color:#475569;">次派现</span></div>
+            <div class="kpi-sub">最近除权: ${latestEvent ? `<strong>${escapeHtml(latestEvent.name)}</strong> <span class="num">${latestEvent.ex_date}</span>` : "--"}</div>
+          </div>
+        `;
+      }
+
+      function renderUpdatesPanel() {
+        const up = state.updates;
+        if (!up) return;
+
+        const unread = Number(up.unread_count || 0);
+        const hPill = el("headerUnreadPill");
+        const pPill = el("panelUnreadPill");
+        const ackBtn = el("btnAckAll");
+
+        if (unread > 0) {
+          hPill.textContent = String(unread);
+          hPill.style.display = "inline-flex";
+          pPill.textContent = `${unread} 条新发现`;
+          pPill.style.display = "inline-flex";
+          ackBtn.style.display = "inline-flex";
+        } else {
+          hPill.style.display = "none";
+          pPill.style.display = "none";
+          ackBtn.style.display = "none";
+        }
+
+        el("updateScanSummary").textContent =
+          `已扫描 ${up.stocks_scanned || 11} 只 · 实时新发现 ${up.live_diff_count || 0} 条 · 近60日动态 ${up.recent_count || 0} 条 · 上次巡检 ${(up.checked_at || "--").slice(11)}`;
+        el("updateCutoffNote").textContent = `近60日窗口起算日: ${up.recent_cutoff || "--"}`;
+
+        let rows = up.items || [];
+        if (state.updateFilter === "UNREAD") {
+          rows = rows.filter((x) => x.discovery_type === "live_diff" && !x.read);
+        } else if (state.updateFilter === "DIVIDEND") {
+          rows = rows.filter((x) => ["dividend_new", "dividend_changed", "dividend_recent", "notice_dividend"].includes(x.category));
+        } else if (state.updateFilter === "COMMITMENT") {
+          rows = rows.filter((x) => x.category === "notice_commitment");
+        } else if (state.updateFilter === "CHARTER") {
+          rows = rows.filter((x) => x.category === "notice_charter");
+        }
+
+        const btnExpand = el("btnToggleUpdatesExpand");
+        if (rows.length > 6) {
+          btnExpand.style.display = "inline-flex";
+          btnExpand.textContent = state.updatesExpanded ? `收起 (${rows.length})` : `展开全部 (${rows.length})`;
+        } else {
+          btnExpand.style.display = "none";
+        }
+
+        const visible = state.updatesExpanded ? rows : rows.slice(0, 6);
+        if (!visible.length) {
+          el("updatesList").innerHTML = `<div style="padding:20px 18px;text-align:center;color:#64748b;font-size:13px;">${state.updateFilter === "UNREAD" ? "当前暂无未读的派息/公告新变动" : "当前筛选条件下暂无动态"}</div>`;
+          return;
+        }
+
+        el("updatesList").innerHTML = visible.map((it) => {
+          const isLiveUnread = it.discovery_type === "live_diff" && !it.read;
+          const isLive = it.discovery_type === "live_diff";
+          return `
+            <div class="update-item ${isLiveUnread ? "is-live-unread" : ""}">
+              <div class="update-badges">
+                <span class="status-badge ${isLive ? "badge-live" : "badge-recent"}">${isLive ? (isLiveUnread ? "LIVE 未读" : "LIVE 变动") : "近60日动态"}</span>
+                <span class="source-tag">${escapeHtml(it.category_label)}</span>
+              </div>
+              <div>
+                <div class="update-main-title">
+                  <span style="color:var(--navy);">${escapeHtml(it.name)}</span>
+                  <span class="num" style="color:#64748b;font-size:12px;">(${escapeHtml(it.thscode)})</span>
+                  · ${escapeHtml(it.title)}
+                </div>
+                <div class="update-meta">
+                  <span class="num">${escapeHtml(it.date)}</span> · ${escapeHtml(it.summary || "")}
+                </div>
+              </div>
+              <div class="update-actions">
+                ${it.url ? `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener">查看公告原文 ↗</a>` : ""}
+                <button type="button" class="link-btn" data-jump-stock="${escapeHtml(it.thscode)}">该股分红 →</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        el("updatesList").querySelectorAll("[data-jump-stock]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selectedStock = btn.getAttribute("data-jump-stock");
+            renderStockFilterPills();
+            renderDividendsTable();
+            el("sectionDividends").scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
+      }
+
+      function buildMiniBarsHtml(yearly) {
+        const years = ["2024", "2025", "2026"];
+        const vals = years.map((y) => Number(yearly[y] || 0));
+        const maxVal = Math.max(...vals, 0.0001);
+        const bars = years.map((y, idx) => {
+          const val = vals[idx];
+          const h = Math.max(4, Math.round((val / maxVal) * 34));
+          const fill = idx === 2 ? "#1d4ed8" : "#94a3b8";
+          return `
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;">
+              <span class="num" style="font-size:9.5px;color:#334155;">${val > 0 ? fmtDps(val) : "0"}</span>
+              <div style="width:100%;height:36px;display:flex;align-items:flex-end;justify-content:center;">
+                <div style="width:16px;height:${h}px;background:${fill};border-radius:3px 3px 0 0;"></div>
+              </div>
+              <span class="num" style="font-size:9.5px;color:#64748b;">${y.slice(2)}年</span>
+            </div>
+          `;
+        }).join("");
+        return `<div class="bars-wrap"><div class="bars-title">按除权年每股派息</div><div style="display:flex;gap:4px;align-items:flex-end;">${bars}</div></div>`;
+      }
+
+      function renderCards(items) {
+        const container = el("overviewCards");
+        container.innerHTML = items.map((s) => {
+          const hasChg = s.price_change !== null && s.price_change !== undefined;
+          const dir = getDirectionClass(hasChg ? Number(s.price_change) : 0);
+          const c = s.commitment || {};
+          const low = Number(s.low_price);
+          const high = Number(s.high_price);
+          const now = Number(s.effective_price) || 0;
+          const rangePct = (high > low && now >= low) ? Math.min(100, Math.max(0, ((now - low) / (high - low)) * 100)) : 50;
+          const prev = state.prevPrices[s.thscode];
+          let pulseClass = "";
+          if (prev !== undefined && now > 0 && prev !== now) {
+            pulseClass = now > prev ? "pulse-up" : "pulse-down";
+          }
+          if (now > 0) state.prevPrices[s.thscode] = now;
+
+          const pillCls = c.strength_level === "strong" ? "pill-strong" : "pill-medium";
+          const primarySrc = (c.sources && c.sources[0]) || null;
+          const priceChgBadge = (s.is_premarket_ref && !hasChg)
+            ? `<span class="price-chg num bg-flat">盘前参考</span>`
+            : `<span class="price-chg num ${dir.bg}">${dir.sign}${fmtNum(s.price_change, 2)} (${dir.sign}${fmtNum(s.price_change_pct, 2)}%)</span>`;
+
+          return `
+            <article class="stock-card ${pulseClass}">
+              <div class="card-top">
+                <div>
+                  <div class="stock-title">
+                    <span class="stock-name">${escapeHtml(s.name)}</span>
+                    <span class="stock-code num">${escapeHtml(s.thscode)}</span>
+                  </div>
+                  <div class="tag-row">
+                    <span class="pill pill-industry">${escapeHtml(s.industry)}</span>
+                    <span class="pill ${pillCls}">${escapeHtml(c.strength_badge || "章程底线")}</span>
+                    ${s.unread_updates > 0 ? `<span class="pill pill-new">新动态 ${s.unread_updates}</span>` : ""}
+                  </div>
+                </div>
+                <div class="yield-chip">
+                  <span class="yield-chip-label">${s.is_premarket_ref ? "TTM 股息率(昨收)" : "TTM 动态股息率"}</span>
+                  <span class="yield-chip-val num">${s.ttm_yield.toFixed(2)}%</span>
+                </div>
+              </div>
+
+              <div class="price-block">
+                <div class="price-main">
+                  <span class="price-now num ${dir.text}">¥${fmtNum(s.effective_price > 0 ? s.effective_price : null, 2)}</span>
+                  ${s.is_premarket_ref ? `<span style="font-size:11px;color:#64748b;font-weight:600;">昨收</span>` : ""}
+                  ${priceChgBadge}
+                </div>
+                <div class="range-wrap">
+                  <div class="range-labels num">
+                    <span>低 ${fmtNum(s.low_price, 2)}</span>
+                    <span>高 ${fmtNum(s.high_price, 2)}</span>
+                  </div>
+                  <div class="range-track">
+                    <div class="range-dot" style="left:${rangePct.toFixed(1)}%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mini-metrics">
+                <div class="mini-metric"><span class="k">今开 / 昨收</span><span class="v num">${fmtNum(s.open_price, 2)} / ${fmtNum(s.prev_close, 2)}</span></div>
+                <div class="mini-metric"><span class="k">成交额</span><span class="v num">${fmtTurnover(s.turnover)}</span></div>
+                <div class="mini-metric"><span class="k">PE(TTM)</span><span class="v num">${fmtNum(s.pe_ttm, 2)}</span></div>
+                <div class="mini-metric"><span class="k">${s.market_cap ? "PB / 总市值" : "PB(MRQ)"}</span><span class="v num">${s.market_cap ? `${fmtNum(s.pb_mrq, 2)} / ${fmtCap(s.market_cap)}` : fmtNum(s.pb_mrq, 2)}</span></div>
+              </div>
+
+              <div class="div-summary-box">
+                <div class="div-stats">
+                  <div><span class="k">近12月派息</span><span class="v num">${fmtDps(s.ttm_dps)} 元/股</span></div>
+                  <div><span class="k">近3年累计</span><span class="v num">${fmtDps(s.three_year_total_dps)} 元/股</span></div>
+                  <div><span class="k">近3年派息次数</span><span class="v num">${s.three_year_count} 次</span></div>
+                  <div><span class="k">最近除权日</span><span class="v num">${escapeHtml(s.latest_ex_date)}</span></div>
+                </div>
+                ${buildMiniBarsHtml(s.yearly_totals)}
+              </div>
+
+              <div class="commit-box">
+                <div class="commit-row">
+                  <span class="ck">承诺分红率</span>
+                  <span class="cv">${escapeHtml(c.ratio_commitment_label || "--")}</span>
+                </div>
+                <div class="commit-row">
+                  <span class="ck">承诺金额</span>
+                  <span class="cv">${c.has_amount_commitment ? `<span style="color:#1d4ed8;">${escapeHtml(c.amount_commitment_text)}</span>` : "无固定金额保底"}</span>
+                </div>
+                <div class="commit-row">
+                  <span class="ck">2025实派率</span>
+                  <span class="cv">${escapeHtml(c.actual_2025_payout || "--")}</span>
+                </div>
+              </div>
+
+              <div class="card-footer">
+                ${primarySrc ? `<a href="${escapeHtml(primarySrc.url)}" target="_blank" rel="noopener">来源: ${escapeHtml(primarySrc.tag)} (${escapeHtml(primarySrc.date)}) ↗</a>` : `<span></span>`}
+                <button class="link-btn" type="button" data-focus-stock="${escapeHtml(s.thscode)}">近3年分红明细 →</button>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        container.querySelectorAll("[data-focus-stock]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selectedStock = btn.getAttribute("data-focus-stock");
+            renderStockFilterPills();
+            renderDividendsTable();
+            el("sectionDividends").scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
+      }
+
+      function renderOverviewTable(items) {
+        const sorted = [...items].sort((a, b) => {
+          const av = state.sortKey === "last_price" ? a.effective_price : a[state.sortKey];
+          const bv = state.sortKey === "last_price" ? b.effective_price : b[state.sortKey];
+          if (typeof av === "string" || typeof bv === "string") {
+            return state.sortAsc ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+          }
+          return state.sortAsc ? (Number(av || 0) - Number(bv || 0)) : (Number(bv || 0) - Number(av || 0));
+        });
+
+        el("overviewTableBody").innerHTML = sorted.map((s) => {
+          const hasChg = s.price_change !== null && s.price_change !== undefined;
+          const hasPct = s.price_change_pct !== null && s.price_change_pct !== undefined;
+          const dir = getDirectionClass(hasChg ? Number(s.price_change) : 0);
+          const c = s.commitment || {};
+          return `
+            <tr>
+              <td><strong>${escapeHtml(s.name)}</strong> <span class="num" style="color:#64748b;font-size:12px;">${escapeHtml(s.thscode)}</span></td>
+              <td class="right num ${dir.text}" style="font-weight:700;">${fmtNum(s.effective_price > 0 ? s.effective_price : null, 2)}${s.is_premarket_ref ? `<span style="font-size:10px;color:#64748b;margin-left:3px;">昨</span>` : ""}</td>
+              <td class="right num ${dir.text}" style="font-weight:600;">${hasPct ? `${dir.sign}${fmtNum(s.price_change_pct, 2)}%` : "--"}</td>
+              <td class="right num" style="font-weight:700;color:var(--navy);">${s.ttm_yield.toFixed(2)}%</td>
+              <td class="right num">${fmtDps(s.ttm_dps)}</td>
+              <td class="right num" style="font-weight:600;">${fmtDps(s.three_year_total_dps)}</td>
+              <td class="right num">${s.three_year_count} 次</td>
+              <td class="right">${escapeHtml(c.ratio_commitment_label || "--")}</td>
+              <td class="right num">${fmtNum(s.pe_ttm, 2)}</td>
+              <td class="right num">${fmtNum(s.pb_mrq, 2)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function renderStockFilterPills() {
+        const items = getEnrichedStocks();
+        const opts = [{ thscode: "ALL", label: `全部 ${items.length} 只` }, ...items.map((x) => ({ thscode: x.thscode, label: `${x.name} (${x.code})` }))];
+        el("stockFilterPills").innerHTML = opts.map((o) => `
+          <button type="button" class="filter-pill ${state.selectedStock === o.thscode ? "active" : ""}" data-stock="${escapeHtml(o.thscode)}">${escapeHtml(o.label)}</button>
+        `).join("");
+
+        el("stockFilterPills").querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selectedStock = btn.getAttribute("data-stock");
+            renderStockFilterPills();
+            renderDividendsTable();
+          });
+        });
+      }
+
+      function renderDividendsTable() {
+        const items = getEnrichedStocks();
+        const priceByThs = {};
+        items.forEach((s) => { priceByThs[s.thscode] = Number(s.effective_price) || 0; });
+
+        if (state.dividends) {
+          el("divWindowBadge").textContent = `滚动近3年 (${state.dividends.window_from} 至 ${state.dividends.window_to})`;
+        }
+
+        let rows = items
+          .filter((s) => state.selectedStock === "ALL" || s.thscode === state.selectedStock)
+          .flatMap((s) => s.events);
+
+        if (state.yearFilter !== "ALL") {
+          rows = rows.filter((e) => (e.ex_date || "").startsWith(state.yearFilter) || (e.report_date || "").startsWith(state.yearFilter));
+        }
+        if (state.onlyImplemented) {
+          rows = rows.filter((e) => e.is_implemented);
+        }
+
+        rows.sort((a, b) => {
+          const da = a.ex_date || a.report_date || "";
+          const db = b.ex_date || b.report_date || "";
+          return db.localeCompare(da);
+        });
+
+        if (!rows.length) {
+          el("dividendsTableBody").innerHTML = `<tr><td colspan="9" style="text-align:center;color:#64748b;padding:28px;">当前筛选条件下暂无分红记录</td></tr>`;
+          return;
+        }
+
+        el("dividendsTableBody").innerHTML = rows.map((e) => {
+          const price = priceByThs[e.thscode] || 0;
+          const singleYield = (e.is_implemented && e.dps > 0 && price > 0) ? ((e.dps / price) * 100).toFixed(2) + "%" : "--";
+          let badgeCls = "badge-impl";
+          if (e.status_badge.includes("预披露")) badgeCls = "badge-pre";
+          else if (e.status_badge.includes("不分配")) badgeCls = "badge-none";
+
+          return `
+            <tr>
+              <td><strong>${escapeHtml(e.name)}</strong><div class="num" style="font-size:11.5px;color:#64748b;">${escapeHtml(e.thscode)}</div></td>
+              <td class="num">${escapeHtml(e.report_date || "--")}</td>
+              <td>${escapeHtml(e.impl_plan || "--")}</td>
+              <td class="right num" style="font-weight:700;">${e.is_implemented ? fmtDps(e.dps) + " 元" : "--"}</td>
+              <td class="num">${escapeHtml(e.notice_date || "--")}</td>
+              <td class="num">${escapeHtml(e.record_date || "--")}</td>
+              <td class="num" style="font-weight:600;">${escapeHtml(e.ex_date || "--")}</td>
+              <td class="right num">${singleYield}</td>
+              <td>
+                <span class="status-badge ${badgeCls}">${escapeHtml(e.status_badge)}</span>
+                ${e.note ? `<div class="note-text">${escapeHtml(e.note)}</div>` : ""}
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function renderCommitmentsTable() {
+        const items = getEnrichedStocks();
+        const dynMap = (state.updates && state.updates.dynamic_notices_by_stock) || {};
+
+        el("commitmentsTableBody").innerHTML = items.map((s) => {
+          const c = s.commitment || {};
+          const curated = c.sources || [];
+          const curatedUrls = new Set(curated.map((x) => x.url));
+          const extraDyn = (dynMap[s.thscode] || [])
+            .filter((d) => d.url && !curatedUrls.has(d.url))
+            .slice(0, 2);
+
+          const sourcesHtml = [
+            ...curated.map((src) => `
+              <div class="source-item">
+                <span class="source-tag">${escapeHtml(src.tag)}</span>
+                <div>
+                  <a href="${escapeHtml(src.url)}" target="_blank" rel="noopener">${escapeHtml(src.title)} ↗</a>
+                  <span class="num" style="color:#64748b;margin-left:4px;">(${escapeHtml(src.date)})</span>
+                </div>
+              </div>
+            `),
+            ...extraDyn.map((src) => `
+              <div class="source-item">
+                <span class="source-tag dyn">${src.is_live_new ? "新发现" : "动态公告"}</span>
+                <div>
+                  <a href="${escapeHtml(src.url)}" target="_blank" rel="noopener">${escapeHtml(src.title)} ↗</a>
+                  <span class="num" style="color:#64748b;margin-left:4px;">(${escapeHtml(src.date)})</span>
+                </div>
+              </div>
+            `)
+          ].join("");
+
+          return `
+            <tr>
+              <td>
+                <strong>${escapeHtml(s.name)}</strong>
+                <div class="num" style="font-size:11.5px;color:#64748b;">${escapeHtml(s.thscode)}</div>
+                <div style="margin-top:4px;"><span class="pill pill-industry">${escapeHtml(s.industry)}</span></div>
+              </td>
+              <td>
+                <span class="status-badge ${c.has_amount_commitment ? "badge-pre" : "badge-none"}" style="${c.has_amount_commitment ? "" : "background:#f1f5f9;color:#475569;border-color:#cbd5e1;"}">
+                  ${c.has_amount_commitment ? "有明确金额下限" : "无固定金额保底"}
+                </span>
+                <div style="margin-top:6px;font-size:12.5px;color:var(--text);">${escapeHtml(c.amount_commitment_text || "--")}</div>
+              </td>
+              <td>
+                <span class="status-badge badge-impl">${escapeHtml(c.ratio_commitment_label || "--")}</span>
+                <div class="note-text">${escapeHtml(c.ratio_commitment_type || "")} · ${escapeHtml(c.commitment_period || "")}</div>
+              </td>
+              <td>
+                <div style="font-weight:600;color:var(--navy);">${escapeHtml(c.actual_2025_payout || "--")}</div>
+              </td>
+              <td>
+                <div style="font-size:12.5px;line-height:1.55;">${escapeHtml(c.clause_summary || "--")}</div>
+                <div class="note-text" style="margin-top:5px;"><strong>分红频次：</strong>${escapeHtml(c.frequency || "--")}</div>
+              </td>
+              <td>
+                <div class="source-list">${sourcesHtml}</div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function renderAll() {
+        const items = getEnrichedStocks();
+        renderStatusBar();
+        renderKpis(items);
+        renderUpdatesPanel();
+        if (state.viewMode === "cards") {
+          el("overviewCards").style.display = "grid";
+          el("overviewTablePanel").style.display = "none";
+          renderCards(items);
+        } else {
+          el("overviewCards").style.display = "none";
+          el("overviewTablePanel").style.display = "block";
+          renderOverviewTable(items);
+        }
+        renderStockFilterPills();
+        renderDividendsTable();
+        renderCommitmentsTable();
+      }
+
+      function updateCountdownUi() {
+        const text = el("countdownText");
+        const ring = el("ringProgress");
+        if (!state.autoRefresh) {
+          text.textContent = "已暂停自动刷新";
+          ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+          return;
+        }
+        text.textContent = `${state.countdown}s 后刷新`;
+        const progress = (REFRESH_SECONDS - state.countdown) / REFRESH_SECONDS;
+        ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * progress);
+      }
+
+      async function fetchQuotes() {
+        if (state.isFetchingQuotes) return;
+        state.isFetchingQuotes = true;
+        try {
+          const data = state.runtimeMode === "local"
+            ? await fetch("/api/quotes", { cache: "no-store" }).then((r) => r.json())
+            : await fetchQuotesDirectBrowser();
+          if (data && data.ok) {
+            state.quotes = data;
+            if (state.runtimeMode === "local") {
+              const divStocks = (state.dividends && state.dividends.stocks) || {};
+              const missingDividendProfile = (data.stocks || []).some((s) => !divStocks[s.thscode]);
+              if (missingDividendProfile) {
+                const [dRes, uRes] = await Promise.all([
+                  fetch("/api/dividends", { cache: "no-store" }).then((r) => r.json()).catch(() => null),
+                  fetch("/api/updates", { cache: "no-store" }).then((r) => r.json()).catch(() => null)
+                ]);
+                if (dRes && dRes.ok) state.dividends = dRes;
+                if (uRes && uRes.ok) state.updates = uRes;
+                renderAll();
+                return;
+              }
+            }
+            renderStatusBar();
+            const items = getEnrichedStocks();
+            renderKpis(items);
+            if (state.viewMode === "cards") renderCards(items);
+            else renderOverviewTable(items);
+            renderDividendsTable();
+          }
+        } catch (err) {
+          el("sourceDot").className = "dot err";
+          el("sourceText").textContent = state.runtimeMode === "local" ? "本地服务暂不可达" : "直连行情暂不可达";
+        } finally {
+          state.isFetchingQuotes = false;
+          state.countdown = REFRESH_SECONDS;
+          updateCountdownUi();
+        }
+      }
+
+      async function scanNonPriceUpdates(manual = false) {
+        if (state.isScanningUpdates) return;
+        state.isScanningUpdates = true;
+        const btn1 = el("btnCheckUpdates");
+        const btn2 = el("btnScanUpdatesInline");
+        btn1.disabled = true;
+        btn2.disabled = true;
+        try {
+          if (state.runtimeMode === "local") {
+            const qs = manual ? "?refresh=1" : "";
+            const [uRes, dRes] = await Promise.all([
+              fetch("/api/updates" + qs, { cache: "no-store" }).then((r) => r.json()),
+              fetch("/api/dividends" + qs, { cache: "no-store" }).then((r) => r.json())
+            ]);
+            if (uRes && uRes.ok) state.updates = uRes;
+            if (dRes && dRes.ok) state.dividends = dRes;
+            renderAll();
+            if (manual && uRes && uRes.ok) {
+              showToast(`已完成 ${uRes.stocks_scanned} 只标的派息与公告巡检：本次新增 ${uRes.new_in_this_scan} 条，未读 ${uRes.unread_count} 条，近60日动态 ${uRes.recent_count} 条`);
+            }
+          } else {
+            const uRes = await scanNonPriceUpdatesDirectBrowser(manual);
+            if (uRes && uRes.ok) {
+              state.updates = uRes;
+              renderAll();
+              if (manual) {
+                showToast(`已完成 ${uRes.stocks_scanned} 只标的直连巡检：本次新增 ${uRes.new_in_this_scan} 条，未读 ${uRes.unread_count} 条，近60日动态 ${uRes.recent_count} 条`);
+              }
+            }
+          }
+        } catch (err) {
+          if (manual) showToast(state.runtimeMode === "local" ? "巡检更新失败，请检查本地服务连接" : "直连巡检失败，请稍后重试");
+        } finally {
+          state.isScanningUpdates = false;
+          btn1.disabled = false;
+          btn2.disabled = false;
+        }
+      }
+
+      async function acknowledgeAllUpdates() {
+        if (state.runtimeMode === "local") {
+          try {
+            const res = await fetch("/api/updates/ack", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ all: true })
+            }).then((r) => r.json());
+            if (res && res.ok && state.updates) {
+              state.updates.unread_count = res.unread_count;
+              (state.updates.items || []).forEach((it) => { it.read = true; });
+              Object.keys(state.updates.per_stock_unread || {}).forEach((k) => { state.updates.per_stock_unread[k] = 0; });
+              renderAll();
+              showToast("已将全部派息/公告新发现标为已读");
+            }
+          } catch (e) {}
+        } else {
+          const st = loadLocalMonitorState();
+          (st.live_diffs || []).forEach((it) => { it.read = true; });
+          saveLocalMonitorState(st);
+          if (state.updates) {
+            state.updates.unread_count = 0;
+            (state.updates.items || []).forEach((it) => { it.read = true; });
+            Object.keys(state.updates.per_stock_unread || {}).forEach((k) => { state.updates.per_stock_unread[k] = 0; });
+            renderAll();
+            showToast("已将全部派息/公告新发现标为已读");
+          }
+        }
+      }
+
+      async function bootstrap() {
+        if (window.__FALLBACK_DATA__) {
+          state.quotes = window.__FALLBACK_DATA__.quotes;
+          state.dividends = window.__FALLBACK_DATA__.dividends;
+          state.updates = window.__FALLBACK_DATA__.updates || null;
+          renderAll();
+        }
+
+        let isLocalBackend = false;
+        if (!state.isFileMode && (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost")) {
+          try {
+            const hResp = await fetchWithTimeout("/api/health", { cache: "no-store" }, 2000);
+            if (hResp.ok) {
+              const hJson = await hResp.json();
+              if (hJson && hJson.ok) isLocalBackend = true;
+            }
+          } catch (e) {
+            isLocalBackend = false;
+          }
+        }
+        state.runtimeMode = isLocalBackend ? "local" : "pages";
+
+        if (state.runtimeMode === "local") {
+          try {
+            const [qRes, dRes, uRes] = await Promise.all([
+              fetch("/api/quotes", { cache: "no-store" }).then((r) => r.json()),
+              fetch("/api/dividends", { cache: "no-store" }).then((r) => r.json()),
+              fetch("/api/updates", { cache: "no-store" }).then((r) => r.json())
+            ]);
+            if (qRes && qRes.ok) state.quotes = qRes;
+            if (dRes && dRes.ok) state.dividends = dRes;
+            if (uRes && uRes.ok) state.updates = uRes;
+            renderAll();
+          } catch (e) {
+            console.warn("Live fetch fallback:", e);
+          }
+        } else {
+          if (!state.isFileMode) {
+            try {
+              const snapResp = await fetchWithTimeout(`./data/snapshot_fallback.json?t=${Date.now()}`, { cache: "no-store" }, 5000);
+              if (snapResp.ok) {
+                const snap = await snapResp.json();
+                if (snap && snap.quotes && snap.quotes.ok) state.quotes = snap.quotes;
+                if (snap && snap.dividends && snap.dividends.ok) state.dividends = snap.dividends;
+                if (snap && snap.updates && snap.updates.ok) state.updates = snap.updates;
+                renderAll();
+              }
+            } catch (e) {}
+          }
+          await fetchQuotes();
+          scanNonPriceUpdates(false);
+        }
+
+        updateCountdownUi();
+        setInterval(() => {
+          if (!state.autoRefresh) return;
+          state.countdown -= 1;
+          if (state.countdown <= 0) {
+            state.countdown = REFRESH_SECONDS;
+            fetchQuotes();
+          } else {
+            updateCountdownUi();
+          }
+        }, 1000);
+
+        setInterval(() => {
+          scanNonPriceUpdates(false);
+        }, UPDATES_REFRESH_MS);
+      }
+
+      // Wire events
+      el("btnViewCards").addEventListener("click", () => {
+        state.viewMode = "cards";
+        el("btnViewCards").classList.add("active");
+        el("btnViewTable").classList.remove("active");
+        renderAll();
+      });
+
+      el("btnViewTable").addEventListener("click", () => {
+        state.viewMode = "table";
+        el("btnViewTable").classList.add("active");
+        el("btnViewCards").classList.remove("active");
+        renderAll();
+      });
+
+      document.querySelectorAll("th.sortable").forEach((th) => {
+        th.addEventListener("click", () => {
+          const key = th.getAttribute("data-sort");
+          if (state.sortKey === key) state.sortAsc = !state.sortAsc;
+          else { state.sortKey = key; state.sortAsc = false; }
+          renderOverviewTable(getEnrichedStocks());
+        });
+      });
+
+      el("yearFilter").addEventListener("change", (ev) => {
+        state.yearFilter = ev.target.value;
+        renderDividendsTable();
+      });
+
+      el("onlyImplementedToggle").addEventListener("change", (ev) => {
+        state.onlyImplemented = ev.target.checked;
+        renderDividendsTable();
+      });
+
+      el("updateFilterPills").querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.updateFilter = btn.getAttribute("data-upcat");
+          el("updateFilterPills").querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderUpdatesPanel();
+        });
+      });
+
+      el("btnToggleUpdatesExpand").addEventListener("click", () => {
+        state.updatesExpanded = !state.updatesExpanded;
+        renderUpdatesPanel();
+      });
+
+      el("btnRefreshNow").addEventListener("click", () => fetchQuotes());
+      el("btnCheckUpdates").addEventListener("click", () => scanNonPriceUpdates(true));
+      el("btnScanUpdatesInline").addEventListener("click", () => scanNonPriceUpdates(true));
+      el("btnAckAll").addEventListener("click", () => acknowledgeAllUpdates());
+
+      el("btnToggleAuto").addEventListener("click", () => {
+        state.autoRefresh = !state.autoRefresh;
+        el("btnToggleAuto").textContent = state.autoRefresh ? "暂停自动" : "恢复自动";
+        el("btnToggleAuto").classList.toggle("active", !state.autoRefresh);
+        updateCountdownUi();
+      });
+
+      bootstrap();
+    })();
+  </script>
+</body>
+</html>

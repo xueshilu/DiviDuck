@@ -1,0 +1,99 @@
+name: Refresh Snapshot & Deploy GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    # A股交易日自动刷新基线快照与分红/公告数据（UTC -> 北京时间 CST+8）
+    # 08:50 盘前、12:00 午休、15:20 收盘、20:30 晚间公告后
+    - cron: "50 0 * * 1-5"
+    - cron: "0 4 * * 1-5"
+    - cron: "20 7 * * 1-5"
+    - cron: "30 12 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Refresh baseline snapshot (schedule / manual)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          FUYAO_API_KEY: ${{ secrets.FUYAO_API_KEY }}
+        run: |
+          python3 server.py --snapshot
+          if grep -rnE "sk-fuyao-[A-Za-z0-9_-]{10,}" index.html server.py start.sh README.md data/ .github/ 2>/dev/null; then
+            echo "ERROR: Detected potential Fuyao API key leak!"
+            exit 1
+          fi
+          if ! git diff --quiet data/snapshot_fallback.json index.html; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/snapshot_fallback.json index.html
+            git commit -m "chore: refresh A-share dividend snapshot [skip ci]"
+            git push
+          else
+            echo "No snapshot changes detected."
+          fi
+
+      - name: Security guard
+        run: |
+          if git ls-files --error-unmatch config.local.json >/dev/null 2>&1; then
+            echo "ERROR: config.local.json must NEVER be committed!"
+            exit 1
+          fi
+          if git grep -nE "sk-fuyao-[A-Za-z0-9_-]{10,}" 2>/dev/null; then
+            echo "ERROR: Potential API key detected in tracked files!"
+            exit 1
+          fi
+          if grep -rnE "sk-fuyao-[A-Za-z0-9_-]{10,}" index.html data/ 2>/dev/null; then
+            echo "ERROR: Potential API key detected in published assets!"
+            exit 1
+          fi
+          echo "Security guard passed."
+
+      - name: Stage static GitHub Pages artifact
+        run: |
+          rm -rf _site
+          mkdir -p _site/data
+          cp index.html _site/index.html
+          cp data/snapshot_fallback.json _site/data/snapshot_fallback.json
+          cp data/commitments.json _site/data/commitments.json
+          touch _site/.nojekyll
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
