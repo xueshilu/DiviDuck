@@ -140,25 +140,6 @@
     .dot.live { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
     .dot.err { background: var(--up); }
 
-    .countdown-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: var(--primary-soft);
-      border: 1px solid #bfdbfe;
-      color: #1e40af;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .ring-svg {
-      width: 17px;
-      height: 17px;
-      transform: rotate(-90deg);
-    }
-
     .btn {
       appearance: none;
       border: 1px solid var(--border-strong);
@@ -755,7 +736,7 @@
       .brand h1 { font-size: 15.5px; }
       .brand-sub { font-size: 11px; }
       .controls-bar { gap: 6px; }
-      .status-pill, .countdown-box { font-size: 11.5px; padding: 4px 9px; }
+      .status-pill { font-size: 11.5px; padding: 4px 9px; }
       .btn { padding: 5px 9px; font-size: 12px; }
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
       .kpi-card { padding: 12px 13px; }
@@ -799,19 +780,11 @@
           <span>巡检:</span>
           <strong class="num" id="lastUpdateCheck">--:--:--</strong>
         </span>
-        <span class="countdown-box" id="countdownBox">
-          <svg class="ring-svg" viewBox="0 0 20 20">
-            <circle cx="10" cy="10" r="8" fill="none" stroke="#bfdbfe" stroke-width="2.5"></circle>
-            <circle id="ringProgress" cx="10" cy="10" r="8" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-dasharray="50.265" stroke-dashoffset="0" stroke-linecap="round"></circle>
-          </svg>
-          <span class="num" id="countdownText">30s 后刷新</span>
-        </span>
         <button class="btn primary" id="btnRefreshNow" type="button">立即刷新股价</button>
         <button class="btn secondary" id="btnCheckUpdates" type="button">
           <span>检测分红/公告更新</span>
           <span class="unread-pill num" id="headerUnreadPill" style="display:none;">0</span>
         </button>
-        <button class="btn" id="btnToggleAuto" type="button">暂停自动</button>
       </div>
     </div>
   </header>
@@ -853,7 +826,7 @@
     <!-- Section 1: Real-time Prices + Core Dividend Summary -->
     <div class="section-header">
       <div class="section-title">
-        <h2>一、实时股价与分红概览（每 30 秒自动刷新）</h2>
+        <h2>一、实时股价与分红概览（手动刷新）</h2>
         <span class="section-badge">动态 TTM 股息率随股价实时重算</span>
       </div>
       <div class="segmented" role="tablist">
@@ -960,7 +933,7 @@
 
     <div class="footer-note">
       <strong>数据口径与更新机制说明：</strong>
-      1）<strong>30 秒实时行情 + 双模式运行</strong>：本机服务模式下优先接入 <strong>同花顺金融数据 API（fuyao.aicubes.cn）</strong>，异常时自动降级至 <strong>东方财富 / 腾讯财经</strong>；托管于 <strong>GitHub Pages</strong> 时自动切换为浏览器直连 HTTPS 模式（优先东方财富 Push2，异常自动切换腾讯财经），无需暴露任何 API Key，任意设备打开即可每 30 秒实时刷新。盘前尚未撮合时自动以昨收价（<code>prev_close</code>）作为参考价计算股息率。<br />
+      1）<strong>实时行情（手动刷新）+ 双模式运行</strong>：本机服务模式下优先接入 <strong>同花顺金融数据 API（fuyao.aicubes.cn）</strong>，异常时自动降级至 <strong>东方财富 / 腾讯财经</strong>；托管于 <strong>GitHub Pages</strong> 时自动切换为浏览器直连 HTTPS 模式（优先东方财富 Push2，异常自动切换腾讯财经），无需暴露任何 API Key。打开页面时加载最新股价，后续可通过右上角「立即刷新股价」手动更新。盘前尚未撮合时自动以昨收价（<code>prev_close</code>）作为参考价计算股息率。<br />
       2）<strong>非股价发现更新引擎</strong>：支持对 11 只标的的分红方案进度、除权登记日与新增分红/回报规划/章程公告进行差量比对（本机模式持久化至本地状态文件，Pages 模式持久化至浏览器 <code>localStorage</code> 并定期吸收 GitHub Actions 同步的基线快照），一旦发现新派息方案、进度变更或新公告即高亮提醒并动态并入来源列表。<br />
       3）<strong>分红口径</strong>：<strong>TTM 动态股息率</strong> = 近 365 天已实施除权除息的税前每股派息总额 ÷ 实时最新股价（盘前使用昨收参考价）；已对紫金矿业 2026 中期预披露(不少于3.8元)与实派 4.20 元、双汇发展 2026 中期不分配做去重校正。以上数据仅供参考，不构成投资建议。
     </div>
@@ -973,8 +946,6 @@
   </script>
   <script>
     (function () {
-      const RING_CIRCUMFERENCE = 2 * Math.PI * 8;
-      const REFRESH_SECONDS = 30;
       const UPDATES_REFRESH_MS = 300000; // 5 minutes
 
       const state = {
@@ -990,8 +961,6 @@
         onlyImplemented: false,
         updateFilter: "ALL",
         updatesExpanded: false,
-        countdown: REFRESH_SECONDS,
-        autoRefresh: true,
         isFetchingQuotes: false,
         isScanningUpdates: false,
         runtimeMode: "pages",
@@ -1305,7 +1274,7 @@
           fetched_at: now.fetched_at,
           fetched_ts_ms: now.fetched_ts_ms,
           market_session: now.market_session,
-          refresh_interval_sec: REFRESH_SECONDS,
+          refresh_interval_sec: 0,
           stocks: stocksData
         };
       }
@@ -1827,19 +1796,19 @@
           sText.textContent = isTencent ? "Pages 实时直连: 腾讯财经" : "Pages 实时直连: 东方财富";
           banner.className = "api-banner ok";
           banner.style.display = "flex";
-          banner.innerHTML = `<span><strong>GitHub Pages 实时直连模式</strong> · 当前由浏览器通过 HTTPS 直连 <strong>${escapeHtml(q.active_source || "东方财富实时行情")}</strong> 每 30 秒刷新，GitHub Actions 定时同步基线快照，无需任何 API Key</span><span class="num">刷新间隔: 30s</span>`;
+          banner.innerHTML = `<span><strong>GitHub Pages 实时直连模式</strong> · 当前由浏览器通过 HTTPS 直连 <strong>${escapeHtml(q.active_source || "东方财富实时行情")}</strong> 获取股价，GitHub Actions 定时同步基线快照，无需任何 API Key</span><span class="num">手动刷新模式</span>`;
         } else if (primary.ok) {
           sDot.className = "dot live";
           sText.textContent = "主源在线: 同花顺金融数据API";
           banner.className = "api-banner ok";
           banner.style.display = "flex";
-          banner.innerHTML = `<span><strong>同花顺金融数据 API (fuyao.aicubes.cn) 连接正常</strong> · ${q.stocks.length} 只标的实时股价每 30 秒自动同步</span><span class="num">刷新间隔: 30s</span>`;
+          banner.innerHTML = `<span><strong>同花顺金融数据 API (fuyao.aicubes.cn) 连接正常</strong> · ${q.stocks.length} 只标的已加载最新行情，点击右上角按钮可手动刷新股价</span><span class="num">手动刷新模式</span>`;
         } else {
           sDot.className = "dot warn";
           sText.textContent = q.active_source || "实时行情降级源";
           banner.className = "api-banner";
           banner.style.display = "flex";
-          banner.innerHTML = `<span><strong>数据源切换说明：</strong>主源「同花顺金融数据API (fuyao.aicubes.cn)」当前异常（${escapeHtml(primary.detail || "504 Gateway Timeout")}），已自动切换至 <strong>${escapeHtml(q.active_source)}</strong> 保障 30 秒实时行情不中断，后台每 60 秒自动重探主源恢复。</span><span class="num">${primary.next_retry_in_sec ? primary.next_retry_in_sec + "s 后重探主源" : ""}</span>`;
+          banner.innerHTML = `<span><strong>数据源切换说明：</strong>主源「同花顺金融数据API (fuyao.aicubes.cn)」当前异常（${escapeHtml(primary.detail || "504 Gateway Timeout")}），已自动切换至 <strong>${escapeHtml(q.active_source)}</strong> 保障实时行情不中断，后台每 60 秒自动重探主源恢复。</span><span class="num">${primary.next_retry_in_sec ? primary.next_retry_in_sec + "s 后重探主源" : "手动刷新模式"}</span>`;
         }
       }
 
@@ -2294,22 +2263,14 @@
         renderCommitmentsTable();
       }
 
-      function updateCountdownUi() {
-        const text = el("countdownText");
-        const ring = el("ringProgress");
-        if (!state.autoRefresh) {
-          text.textContent = "已暂停自动刷新";
-          ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
-          return;
-        }
-        text.textContent = `${state.countdown}s 后刷新`;
-        const progress = (REFRESH_SECONDS - state.countdown) / REFRESH_SECONDS;
-        ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * progress);
-      }
-
-      async function fetchQuotes() {
+      async function fetchQuotes(manual = false) {
         if (state.isFetchingQuotes) return;
         state.isFetchingQuotes = true;
+        const btn = el("btnRefreshNow");
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "刷新中...";
+        }
         try {
           const data = state.runtimeMode === "local"
             ? await fetch("/api/quotes", { cache: "no-store" }).then((r) => r.json())
@@ -2327,6 +2288,7 @@
                 if (dRes && dRes.ok) state.dividends = dRes;
                 if (uRes && uRes.ok) state.updates = uRes;
                 renderAll();
+                if (manual) showToast(`已刷新 ${(data.stocks || []).length} 只标的最新股价`);
                 return;
               }
             }
@@ -2336,14 +2298,20 @@
             if (state.viewMode === "cards") renderCards(items);
             else renderOverviewTable(items);
             renderDividendsTable();
+            if (manual) showToast(`已刷新 ${(data.stocks || []).length} 只标的最新股价`);
+          } else if (manual) {
+            showToast("刷新股价失败，请稍后重试");
           }
         } catch (err) {
           el("sourceDot").className = "dot err";
           el("sourceText").textContent = state.runtimeMode === "local" ? "本地服务暂不可达" : "直连行情暂不可达";
+          if (manual) showToast(state.runtimeMode === "local" ? "刷新股价失败，请检查本地服务连接" : "直连行情暂不可达，请稍后重试");
         } finally {
           state.isFetchingQuotes = false;
-          state.countdown = REFRESH_SECONDS;
-          updateCountdownUi();
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "立即刷新股价";
+          }
         }
       }
 
@@ -2469,18 +2437,6 @@
           scanNonPriceUpdates(false);
         }
 
-        updateCountdownUi();
-        setInterval(() => {
-          if (!state.autoRefresh) return;
-          state.countdown -= 1;
-          if (state.countdown <= 0) {
-            state.countdown = REFRESH_SECONDS;
-            fetchQuotes();
-          } else {
-            updateCountdownUi();
-          }
-        }, 1000);
-
         setInterval(() => {
           scanNonPriceUpdates(false);
         }, UPDATES_REFRESH_MS);
@@ -2534,17 +2490,10 @@
         renderUpdatesPanel();
       });
 
-      el("btnRefreshNow").addEventListener("click", () => fetchQuotes());
+      el("btnRefreshNow").addEventListener("click", () => fetchQuotes(true));
       el("btnCheckUpdates").addEventListener("click", () => scanNonPriceUpdates(true));
       el("btnScanUpdatesInline").addEventListener("click", () => scanNonPriceUpdates(true));
       el("btnAckAll").addEventListener("click", () => acknowledgeAllUpdates());
-
-      el("btnToggleAuto").addEventListener("click", () => {
-        state.autoRefresh = !state.autoRefresh;
-        el("btnToggleAuto").textContent = state.autoRefresh ? "暂停自动" : "恢复自动";
-        el("btnToggleAuto").classList.toggle("active", !state.autoRefresh);
-        updateCountdownUi();
-      });
 
       bootstrap();
     })();
