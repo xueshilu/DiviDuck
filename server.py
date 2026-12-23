@@ -340,6 +340,58 @@ def fetch_quotes_from_tencent() -> List[Dict[str, Any]]:
     return result
 
 
+def _load_snapshot_close_map() -> Dict[str, float]:
+    """Load last known positive closing/last prices from snapshot_fallback.json."""
+    out: Dict[str, float] = {}
+    if not SNAPSHOT_PATH.exists():
+        return out
+    try:
+        snap = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+        for s in (snap.get("quotes") or {}).get("stocks") or []:
+            ths = s.get("thscode")
+            p = safe_float(s.get("last_price"))
+            if p is None or p <= 0:
+                p = safe_float(s.get("prev_close"))
+            if ths and p is not None and p > 0:
+                out[ths] = p
+    except Exception:
+        pass
+    return out
+
+
+def apply_preopen_close_fallback(stocks_data: List[Dict[str, Any]], session: str) -> List[Dict[str, Any]]:
+    """
+    Ensure every stock always shows a valid latest closing price when the market
+    has not officially opened yet (pre-market, call auction < 09:30, or null/0 last_price).
+    """
+    snap_closes: Optional[Dict[str, float]] = None
+    for s in stocks_data:
+        raw_last = safe_float(s.get("last_price"))
+        prev_close = safe_float(s.get("prev_close"))
+        if session == "集合竞价" and prev_close is not None and prev_close > 0:
+            s["last_price"] = prev_close
+            s["price_change"] = None
+            s["price_change_pct"] = None
+            s["price_is_last_close"] = True
+        elif raw_last is None or raw_last <= 0:
+            fallback_price = prev_close if (prev_close is not None and prev_close > 0) else None
+            if fallback_price is None:
+                if snap_closes is None:
+                    snap_closes = _load_snapshot_close_map()
+                fallback_price = snap_closes.get(s.get("thscode", ""))
+            s["last_price"] = fallback_price
+            s["price_change"] = None
+            s["price_change_pct"] = None
+            s["price_is_last_close"] = True
+        elif session == "盘前":
+            # Early pre-market (00:00–08:45): exchange has not reset yet; raw_last is latest final close.
+            s["last_price"] = raw_last
+            s["price_is_last_close"] = True
+        else:
+            s["price_is_last_close"] = False
+    return stocks_data
+
+
 def get_live_quotes() -> Dict[str, Any]:
     active_source = ""
     stocks_data: Optional[List[Dict[str, Any]]] = None
@@ -363,13 +415,15 @@ def get_live_quotes() -> Dict[str, Any]:
             active_source = "腾讯财经实时行情 (自动降级)"
 
     now = now_cn()
+    session = market_session_label(now)
+    stocks_data = apply_preopen_close_fallback(stocks_data, session)
     return {
         "ok": True,
         "active_source": active_source,
         "primary_api_status": BREAKER.status_dict(),
         "fetched_at": now.strftime("%Y-%m-%d %H:%M:%S"),
         "fetched_ts_ms": int(now.timestamp() * 1000),
-        "market_session": market_session_label(now),
+        "market_session": session,
         "refresh_interval_sec": 30,
         "stocks": stocks_data,
     }
