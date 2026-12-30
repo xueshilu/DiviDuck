@@ -1076,6 +1076,179 @@
     }
     .modal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
+    /* Section 1 Controls & 3-Year Net Profit Panel */
+    .section-controls-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .profit-box {
+      border: 1px solid #e0e7ff;
+      background: #f8faff;
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .profit-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+
+    .profit-title {
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+
+    .profit-meta {
+      color: var(--text-faint);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .profit-bars-annual {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      align-items: end;
+    }
+
+    .profit-bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .profit-bar-val {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .profit-bar-track {
+      width: 100%;
+      height: 40px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .profit-bar-fill {
+      width: 24px;
+      max-width: 85%;
+      border-radius: 4px 4px 0 0;
+      background: #94a3b8;
+    }
+
+    .profit-bar-fill.is-latest-fy { background: #1d4ed8; }
+    .profit-bar-fill.is-ytd {
+      background: #6366f1;
+      border-top: 2px dashed #312e81;
+    }
+    .profit-bar-fill.is-neg { background: #10b981; }
+
+    .profit-bar-lbl {
+      font-size: 10px;
+      color: var(--text-faint);
+      white-space: nowrap;
+    }
+
+    .profit-bar-yoy {
+      font-size: 9.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .profit-bars-quarterly {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 3px;
+      height: 46px;
+      align-items: stretch;
+      padding-bottom: 2px;
+    }
+
+    .profit-q-slot {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      height: 100%;
+    }
+
+    .profit-q-pos {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .profit-q-zero {
+      height: 1px;
+      background: #cbd5e1;
+      width: 100%;
+    }
+
+    .profit-q-neg {
+      height: 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .profit-q-bar-pos {
+      width: 100%;
+      max-width: 14px;
+      background: #64748b;
+      border-radius: 2px 2px 0 0;
+    }
+
+    .profit-q-bar-pos.is-recent { background: #2563eb; }
+
+    .profit-q-bar-neg {
+      width: 100%;
+      max-width: 14px;
+      background: #059669;
+      border-radius: 0 0 2px 2px;
+    }
+
+    .profit-q-axis {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      color: var(--text-faint);
+      margin-top: -4px;
+    }
+
+    .profit-q4-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .profit-q4-cell {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #e0e7ff;
+      border-radius: 6px;
+      padding: 4px 5px;
+      text-align: center;
+    }
+
+    .profit-q4-cell .ql { display: block; font-size: 9.5px; color: var(--text-faint); }
+    .profit-q4-cell .qv { display: block; font-size: 10.5px; font-weight: 700; color: var(--navy); }
+    .profit-q4-cell .qy { display: block; font-size: 9.5px; font-weight: 600; }
+
+    .cell-sub-yoy { display: block; font-size: 10.5px; font-weight: 600; margin-top: 1px; }
+
     @media (max-width: 1120px) {
       .stock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1101,6 +1274,8 @@
       .update-badges { flex-direction: row; flex-wrap: wrap; align-items: center; }
       .update-actions { flex-wrap: wrap; }
       .mini-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .profit-q4-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .section-controls-right { width: 100%; justify-content: flex-start; }
       .div-summary-box { grid-template-columns: 1fr; }
       .section-title { flex-wrap: wrap; gap: 6px; }
       .table-wrap { -webkit-overflow-scrolling: touch; }
@@ -1254,9 +1429,15 @@
         <h2>一、实时股价与分红概览（手动刷新）</h2>
         <span class="section-badge">动态 TTM 股息率随股价实时重算</span>
       </div>
-      <div class="segmented" role="tablist">
-        <button type="button" class="active" id="btnViewCards">卡片视图</button>
-        <button type="button" id="btnViewTable">排行对比表</button>
+      <div class="section-controls-right">
+        <div class="segmented" role="tablist" aria-label="归母净利润展示维度">
+          <button type="button" class="active" id="btnProfitAnnual">净利按年</button>
+          <button type="button" id="btnProfitQuarterly">净利按季度</button>
+        </div>
+        <div class="segmented" role="tablist">
+          <button type="button" class="active" id="btnViewCards">卡片视图</button>
+          <button type="button" id="btnViewTable">排行对比表</button>
+        </div>
       </div>
     </div>
 
@@ -1273,6 +1454,9 @@
               <th class="sortable right" data-sort="shares">持仓(股)</th>
               <th class="sortable right" data-sort="est_div_2026">2026预估分红</th>
               <th class="sortable right" data-sort="est_div_2027">2027预计分红</th>
+              <th class="sortable right" data-sort="profit_c1" id="thProfitCol1">24年归母(亿)</th>
+              <th class="sortable right" data-sort="profit_c2" id="thProfitCol2">25年归母(亿)</th>
+              <th class="sortable right" data-sort="profit_c3" id="thProfitCol3">最新归母(亿)</th>
               <th class="sortable right" data-sort="ttm_dps">近12月派息</th>
               <th class="sortable right" data-sort="three_year_total_dps">近3年累计派息</th>
               <th class="sortable right" data-sort="three_year_count">近3年派息次数</th>
@@ -1364,7 +1548,8 @@
       1）<strong>实时行情（手动刷新）+ 双模式运行</strong>：本机服务模式下优先接入 <strong>同花顺金融数据 API（fuyao.aicubes.cn）</strong>，异常时自动降级至 <strong>东方财富 / 腾讯财经</strong>；托管于 <strong>GitHub Pages</strong> 时自动切换为浏览器直连 HTTPS 模式（优先东方财富 Push2，异常自动切换腾讯财经），无需暴露任何 API Key。打开页面时加载最新股价，后续可通过右上角「立即刷新股价」手动更新。未开盘时（盘前/集合竞价）自动以最近收盘价展示股价并计算股息率。<br />
       2）<strong>非股价发现更新引擎</strong>：支持对 11 只标的的分红方案进度、除权登记日与新增分红/回报规划/章程公告进行差量比对（本机模式持久化至本地状态文件，Pages 模式持久化至浏览器 <code>localStorage</code> 并定期吸收 GitHub Actions 同步的基线快照），一旦发现新派息方案、进度变更或新公告即高亮提醒并动态并入来源列表。<br />
       3）<strong>分红口径</strong>：<strong>TTM 动态股息率</strong> = 近 365 天已实施除权除息的税前每股派息总额 ÷ 实时最新股价（未开盘时使用最近收盘价）；已对紫金矿业 2026 中期预披露(不少于3.8元)与实派 4.20 元、双汇发展 2026 中期不分配做去重校正。<br />
-      4）<strong>持仓与分红预估口径</strong>：持仓股数、预测模型、税率口径及自定义 2027 派息持久化存储于仓库文件 <code>data/portfolio.json</code>（所有设备打开即自动加载；注意该文件随公开仓库可见，请勿填写任何隐私凭证）。本机模式下修改会自动落盘并可一键推送至 GitHub；Pages 模式下可填可选本机 Token 一键提交或复制 JSON 跳转 GitHub 编辑页更新。<strong>2026 预估分红</strong> = 持仓股数 × 2026 除权年度已实派每股股息（若该股 2026 年尚未除权则按 TTM 回退）× 税率系数；<strong>2027 预计分红</strong> = 持仓股数 × 选定模型每股预测值（基线延续 / 近3年均值 / +5%，均不低于已知年度每股金额保底，如伊利股份 1.22 元/股，亦可手动覆盖）× 税率系数。以上数据与预测仅供参考，不构成投资建议。
+      4）<strong>持仓与分红预估口径</strong>：持仓股数、预测模型、税率口径及自定义 2027 派息持久化存储于仓库文件 <code>data/portfolio.json</code>（所有设备打开即自动加载；注意该文件随公开仓库可见，请勿填写任何隐私凭证）。本机模式下修改会自动落盘并可一键推送至 GitHub；Pages 模式下可填可选本机 Token 一键提交或复制 JSON 跳转 GitHub 编辑页更新。<strong>2026 预估分红</strong> = 持仓股数 × 2026 除权年度已实派每股股息（若该股 2026 年尚未除权则按 TTM 回退）× 税率系数；<strong>2027 预计分红</strong> = 持仓股数 × 选定模型每股预测值（基线延续 / 近3年均值 / +5%，均不低于已知年度每股金额保底，如伊利股份 1.22 元/股，亦可手动覆盖）× 税率系数。<br />
+      5）<strong>归母净利润口径</strong>：源自东方财富业绩报表 <code>RPT_LICO_FN_CPD</code>。按年模式展示近 3 个完整年报归母净利润及最新累计报告期（YTD）；按季度模式自动按 <code>单季 = 本期累计 − 上期累计</code> 还原近 12 个单季归母净利润与同比增速，并汇总最近 4 个单季得出滚动 TTM 归母净利润。以上数据与预测仅供参考，不构成投资建议。
     </div>
   </main>
 
@@ -1417,6 +1602,7 @@
         updates: null,
         prevPrices: {},
         viewMode: "cards",
+        profitMode: "annual", // "annual" | "quarterly"
         sortKey: "ttm_yield",
         sortAsc: false,
         selectedStock: "ALL",
@@ -1793,7 +1979,121 @@
         };
       }
 
-      async function fetchEastmoneyDividendProfileBrowser(meta, threeYearsAgo, oneYearAgo, commitment) {
+      async function fetchEastmoneyNetProfitsBrowser(meta) {
+        const qs = new URLSearchParams({
+          reportName: "RPT_LICO_FN_CPD",
+          columns: "SECURITY_CODE,SECURITY_NAME_ABBR,REPORTDATE,PARENT_NETPROFIT,SJLTZ",
+          pageNumber: "1",
+          pageSize: "18",
+          sortColumns: "REPORTDATE",
+          sortTypes: "-1",
+          filter: `(SECURITY_CODE="${meta.code}")`
+        });
+        const url = `https://datacenter-web.eastmoney.com/api/data/v1/get?${qs.toString()}`;
+        const data = await loadJsonp(url, "callback", 9000);
+        const rawRows = (data && data.result && data.result.data) || [];
+
+        const byDt = {};
+        for (const r of rawRows) {
+          const dt = parseDatePrefix(r.REPORTDATE);
+          const npVal = safeNumOrNull(r.PARENT_NETPROFIT);
+          if (!dt || npVal === null) continue;
+          byDt[dt] = { profit: npVal, yoy: safeNumOrNull(r.SJLTZ) };
+        }
+        const sortedDts = Object.keys(byDt).sort();
+        if (!sortedDts.length) return {};
+
+        const latestDt = sortedDts[sortedDts.length - 1];
+        const latestYr = Number(latestDt.slice(0, 4));
+        const latestMd = latestDt.slice(5, 10);
+        const mdFull = { "03-31": "一季", "06-30": "中报", "09-30": "三季", "12-31": "年报" };
+        const mdShort = { "03-31": "一季", "06-30": "中报", "09-30": "前三季", "12-31": "年" };
+        const round2 = (n) => Math.round(n * 100) / 100;
+
+        const annualDts = sortedDts.filter((d) => d.endsWith("-12-31")).slice(-3);
+        const annual = annualDts.map((d) => {
+          const yr = d.slice(0, 4);
+          const rec = byDt[d];
+          return {
+            period: yr,
+            label: `${yr.slice(2)}年`,
+            report_date: d,
+            profit_yi: round2(rec.profit / 1e8),
+            yoy: rec.yoy !== null ? round2(rec.yoy) : null,
+            is_ytd: false
+          };
+        });
+        if (!latestDt.endsWith("-12-31") && (!annualDts.length || latestDt.slice(0, 4) > annualDts[annualDts.length - 1].slice(0, 4))) {
+          const rec = byDt[latestDt];
+          annual.push({
+            period: latestDt,
+            label: `${latestDt.slice(2, 4)}${mdShort[latestMd] || latestMd}`,
+            report_date: latestDt,
+            profit_yi: round2(rec.profit / 1e8),
+            yoy: rec.yoy !== null ? round2(rec.yoy) : null,
+            is_ytd: true
+          });
+        }
+
+        const qSpecs = [
+          [1, "03-31", null],
+          [2, "06-30", "03-31"],
+          [3, "09-30", "06-30"],
+          [4, "12-31", "09-30"]
+        ];
+        const yearsPresent = Array.from(new Set(sortedDts.map((d) => Number(d.slice(0, 4))))).sort((a, b) => a - b);
+        const rawQMap = {};
+        const qKeys = [];
+        for (const yr of yearsPresent) {
+          for (const [qn, md, prevMd] of qSpecs) {
+            const curDt = `${yr}-${md}`;
+            if (!byDt[curDt]) continue;
+            let val = null;
+            if (prevMd === null) {
+              val = byDt[curDt].profit;
+            } else {
+              const prevDt = `${yr}-${prevMd}`;
+              if (!byDt[prevDt]) continue;
+              val = byDt[curDt].profit - byDt[prevDt].profit;
+            }
+            const key = `${yr}Q${qn}`;
+            rawQMap[key] = { yr, qn, dt: curDt, val };
+            qKeys.push(key);
+          }
+        }
+        const recentKeys = qKeys.slice(-12);
+        const quarterly = recentKeys.map((k) => {
+          const cur = rawQMap[k];
+          const prev = rawQMap[`${cur.yr - 1}Q${cur.qn}`];
+          let yoy = null;
+          if (prev && Math.abs(prev.val) > 1e-6) {
+            yoy = round2(((cur.val - prev.val) / Math.abs(prev.val)) * 100);
+          }
+          return {
+            period: k,
+            label: `${String(cur.yr).slice(2)}Q${cur.qn}`,
+            report_date: cur.dt,
+            profit_yi: round2(cur.val / 1e8),
+            yoy
+          };
+        });
+
+        const ttmYi = quarterly.length >= 4
+          ? round2(quarterly.slice(-4).reduce((a, q) => a + q.profit_yi, 0))
+          : null;
+        const latestRec = byDt[latestDt];
+        return {
+          latest_report_date: latestDt,
+          latest_report_label: `${latestYr}${mdFull[latestMd] || latestMd}`,
+          latest_ytd_yi: round2(latestRec.profit / 1e8),
+          latest_ytd_yoy: latestRec.yoy !== null ? round2(latestRec.yoy) : null,
+          ttm_yi: ttmYi,
+          annual,
+          quarterly
+        };
+      }
+
+      async function fetchEastmoneyDividendProfileBrowser(meta, threeYearsAgo, oneYearAgo, commitment, existingNetProfits) {
         const qs = new URLSearchParams({
           sortColumns: "REPORT_DATE",
           sortTypes: "-1",
@@ -1898,6 +2198,7 @@
           latest_impl_plan: implEvents[0] ? implEvents[0].impl_plan : null,
           yearly_totals: yearlyTotals,
           fuyao_event_count: null,
+          net_profits: existingNetProfits || {},
           events,
           commitment: commitment || {}
         };
@@ -1982,8 +2283,15 @@
         let divSuccessCount = 0;
         await runWithConcurrency(metas, 4, async (meta) => {
           try {
-            const commitment = (existingDivMap[meta.thscode] && existingDivMap[meta.thscode].commitment) || {};
-            const prof = await fetchEastmoneyDividendProfileBrowser(meta, threeYearsAgo, oneYearAgo, commitment);
+            const existingEntry = existingDivMap[meta.thscode] || {};
+            const commitment = existingEntry.commitment || {};
+            const [prof, npRes] = await Promise.all([
+              fetchEastmoneyDividendProfileBrowser(meta, threeYearsAgo, oneYearAgo, commitment, existingEntry.net_profits),
+              fetchEastmoneyNetProfitsBrowser(meta).catch(() => null)
+            ]);
+            if (npRes && ((npRes.annual && npRes.annual.length) || (npRes.quarterly && npRes.quarterly.length))) {
+              prof.net_profits = npRes;
+            }
             divStocksMap[meta.thscode] = prof;
             divSuccessCount += 1;
           } catch (e) {}
@@ -2610,6 +2918,24 @@
           const estDiv2026 = shares * dps2026 * taxFactor;
           const estDiv2027 = shares * dps2027 * taxFactor;
           const yield2027 = effectivePrice > 0 ? ((dps2027 * taxFactor) / effectivePrice) * 100 : 0;
+          const np = d.net_profits || {};
+          const npAnnual = Array.isArray(np.annual) ? np.annual : [];
+          const npQuarterly = Array.isArray(np.quarterly) ? np.quarterly : [];
+          const fy24 = npAnnual.find((x) => x.period === "2024") || null;
+          const fy25 = npAnnual.find((x) => x.period === "2025") || null;
+          const fyLatest = npAnnual.length ? npAnnual[npAnnual.length - 1] : null;
+          const qPrev = npQuarterly.length >= 2 ? npQuarterly[npQuarterly.length - 2] : null;
+          const qLast = npQuarterly.length >= 1 ? npQuarterly[npQuarterly.length - 1] : null;
+
+          const profitC1 = state.profitMode === "quarterly"
+            ? (qPrev ? qPrev.profit_yi : null)
+            : (fy24 ? fy24.profit_yi : null);
+          const profitC2 = state.profitMode === "quarterly"
+            ? (qLast ? qLast.profit_yi : null)
+            : (fy25 ? fy25.profit_yi : null);
+          const profitC3 = state.profitMode === "quarterly"
+            ? (np.ttm_yi !== undefined ? np.ttm_yi : null)
+            : (fyLatest ? fyLatest.profit_yi : null);
 
           return {
             ...q,
@@ -2634,6 +2960,15 @@
             est_div_2026: estDiv2026,
             est_div_2027: estDiv2027,
             yield_2027: yield2027,
+            net_profits: np,
+            profit_fy24: fy24,
+            profit_fy25: fy25,
+            profit_latest: fyLatest,
+            profit_q_prev: qPrev,
+            profit_q_last: qLast,
+            profit_c1: profitC1,
+            profit_c2: profitC2,
+            profit_c3: profitC3,
             events: d.events || [],
             commitment: c,
             ratio_commitment_pct: Number(c.ratio_commitment_pct) || 0,
@@ -3098,6 +3433,100 @@
         });
       }
 
+      function fmtYi(v) {
+        if (v === null || v === undefined || Number.isNaN(Number(v))) return "--";
+        const n = Number(v);
+        const abs = Math.abs(n);
+        if (abs >= 100) return n.toFixed(1);
+        return n.toFixed(2);
+      }
+
+      function fmtYoYHtml(yoy) {
+        if (yoy === null || yoy === undefined || Number.isNaN(Number(yoy))) {
+          return `<span class="is-flat">--</span>`;
+        }
+        const n = Number(yoy);
+        const cls = n > 0 ? "is-up" : (n < 0 ? "is-down" : "is-flat");
+        const sign = n > 0 ? "+" : "";
+        return `<span class="${cls}">${sign}${n.toFixed(1)}%</span>`;
+      }
+
+      function buildProfitBoxHtml(s) {
+        const np = s.net_profits || {};
+        const annual = Array.isArray(np.annual) ? np.annual : [];
+        const quarterly = Array.isArray(np.quarterly) ? np.quarterly : [];
+        if (!annual.length && !quarterly.length) {
+          return `<div class="profit-box"><div class="profit-head"><span class="profit-title">近3年归母净利润</span><span class="profit-meta">暂无数据</span></div></div>`;
+        }
+
+        const ttmTxt = (np.ttm_yi !== null && np.ttm_yi !== undefined) ? `TTM ${fmtYi(np.ttm_yi)}亿` : "";
+        const headHtml = `
+          <div class="profit-head">
+            <span class="profit-title">近3年归母净利润(亿)${state.profitMode === "quarterly" ? " · 单季" : ""}</span>
+            <span class="profit-meta num">${escapeHtml(ttmTxt)}</span>
+          </div>
+        `;
+
+        if (state.profitMode === "annual") {
+          const cols = annual.slice(-4);
+          const maxAbs = Math.max(...cols.map((x) => Math.abs(Number(x.profit_yi) || 0)), 0.01);
+          const barsHtml = cols.map((item) => {
+            const val = Number(item.profit_yi) || 0;
+            const h = Math.max(4, Math.round((Math.abs(val) / maxAbs) * 38));
+            const fillCls = val < 0 ? "is-neg" : (item.is_ytd ? "is-ytd" : (item.period === "2025" ? "is-latest-fy" : ""));
+            return `
+              <div class="profit-bar-col" title="${escapeHtml(item.report_date)}: ${fmtYi(val)}亿元${item.yoy !== null && item.yoy !== undefined ? ` (同比 ${item.yoy > 0 ? "+" : ""}${item.yoy}%)` : ""}">
+                <span class="profit-bar-val num ${val < 0 ? "is-down" : ""}">${fmtYi(val)}</span>
+                <div class="profit-bar-track"><div class="profit-bar-fill ${fillCls}" style="height:${h}px;"></div></div>
+                <span class="profit-bar-lbl num">${escapeHtml(item.label)}</span>
+                <span class="profit-bar-yoy num">${fmtYoYHtml(item.yoy)}</span>
+              </div>
+            `;
+          }).join("");
+          return `<div class="profit-box">${headHtml}<div class="profit-bars-annual">${barsHtml}</div></div>`;
+        }
+
+        // Quarterly mode: 12-quarter sparkline (positive + negative support) + recent 4Q readout
+        const qList = quarterly.slice(-12);
+        const maxPos = Math.max(...qList.map((q) => Math.max(0, Number(q.profit_yi) || 0)), 0.01);
+        const maxNeg = Math.max(...qList.map((q) => Math.max(0, -(Number(q.profit_yi) || 0))), 0.01);
+        const hasNeg = qList.some((q) => Number(q.profit_yi) < 0);
+        const sparkHtml = qList.map((q, idx) => {
+          const val = Number(q.profit_yi) || 0;
+          const isRecent = idx >= qList.length - 4;
+          const tip = `${q.label} (${q.report_date}): ${fmtYi(val)}亿${q.yoy !== null && q.yoy !== undefined ? ` (同比 ${q.yoy > 0 ? "+" : ""}${q.yoy}%)` : ""}`;
+          const posBar = val >= 0
+            ? `<div class="profit-q-bar-pos ${isRecent ? "is-recent" : ""}" style="height:${Math.max(2, Math.round((val / maxPos) * (hasNeg ? 28 : 40)))}px;"></div>`
+            : "";
+          const negBar = val < 0
+            ? `<div class="profit-q-bar-neg" style="height:${Math.max(2, Math.round((Math.abs(val) / maxNeg) * 12))}px;"></div>`
+            : "";
+          return `
+            <div class="profit-q-slot" title="${escapeHtml(tip)}">
+              <div class="profit-q-pos">${posBar}</div>
+              ${hasNeg ? `<div class="profit-q-zero"></div><div class="profit-q-neg">${negBar}</div>` : `<div class="profit-q-zero"></div>`}
+            </div>
+          `;
+        }).join("");
+        const firstLbl = qList.length ? qList[0].label : "";
+        const lastLbl = qList.length ? qList[qList.length - 1].label : "";
+        const q4Html = qList.slice(-4).map((q) => `
+          <div class="profit-q4-cell">
+            <span class="ql num">${escapeHtml(q.label)}</span>
+            <span class="qv num ${q.profit_yi < 0 ? "is-down" : ""}">${fmtYi(q.profit_yi)}</span>
+            <span class="qy num">${fmtYoYHtml(q.yoy)}</span>
+          </div>
+        `).join("");
+        return `
+          <div class="profit-box">
+            ${headHtml}
+            <div class="profit-bars-quarterly">${sparkHtml}</div>
+            <div class="profit-q-axis num"><span>${escapeHtml(firstLbl)}</span><span>${hasNeg ? "绿柱为单季亏损 · 蓝柱为近4季" : "蓝柱为近4季（TTM构成）"}</span><span>${escapeHtml(lastLbl)}</span></div>
+            <div class="profit-q4-grid">${q4Html}</div>
+          </div>
+        `;
+      }
+
       function buildMiniBarsHtml(yearly) {
         const years = ["2024", "2025", "2026"];
         const vals = years.map((y) => Number(yearly[y] || 0));
@@ -3200,6 +3629,8 @@
                 ${buildMiniBarsHtml(s.yearly_totals)}
               </div>
 
+              ${buildProfitBoxHtml(s)}
+
               <div class="holding-box">
                 <div class="holding-input-row">
                   <span style="font-weight:700;color:#14532d;">持仓股数</span>
@@ -3277,6 +3708,19 @@
       }
 
       function renderOverviewTable(items) {
+        const th1 = el("thProfitCol1");
+        const th2 = el("thProfitCol2");
+        const th3 = el("thProfitCol3");
+        if (state.profitMode === "quarterly") {
+          if (th1) th1.textContent = "上一单季(亿)";
+          if (th2) th2.textContent = "最新单季(亿)";
+          if (th3) th3.textContent = "归母TTM(亿)";
+        } else {
+          if (th1) th1.textContent = "24年归母(亿)";
+          if (th2) th2.textContent = "25年归母(亿)";
+          if (th3) th3.textContent = "最新归母(亿)";
+        }
+
         const sorted = [...items].sort((a, b) => {
           const av = state.sortKey === "last_price" ? a.effective_price : a[state.sortKey];
           const bv = state.sortKey === "last_price" ? b.effective_price : b[state.sortKey];
@@ -3291,6 +3735,19 @@
           const hasPct = s.price_change_pct !== null && s.price_change_pct !== undefined;
           const dir = getDirectionClass(hasChg ? Number(s.price_change) : 0);
           const c = s.commitment || {};
+          const np = s.net_profits || {};
+          let p1Html = "--";
+          let p2Html = "--";
+          let p3Html = "--";
+          if (state.profitMode === "quarterly") {
+            if (s.profit_q_prev) p1Html = `<span class="${s.profit_q_prev.profit_yi < 0 ? "is-down" : ""}">${fmtYi(s.profit_q_prev.profit_yi)}</span><span class="cell-sub-yoy">${escapeHtml(s.profit_q_prev.label)} · ${fmtYoYHtml(s.profit_q_prev.yoy)}</span>`;
+            if (s.profit_q_last) p2Html = `<span class="${s.profit_q_last.profit_yi < 0 ? "is-down" : ""}">${fmtYi(s.profit_q_last.profit_yi)}</span><span class="cell-sub-yoy">${escapeHtml(s.profit_q_last.label)} · ${fmtYoYHtml(s.profit_q_last.yoy)}</span>`;
+            if (np.ttm_yi !== null && np.ttm_yi !== undefined) p3Html = `<strong>${fmtYi(np.ttm_yi)}</strong><span class="cell-sub-yoy is-flat">近4季累计</span>`;
+          } else {
+            if (s.profit_fy24) p1Html = `${fmtYi(s.profit_fy24.profit_yi)}<span class="cell-sub-yoy">${fmtYoYHtml(s.profit_fy24.yoy)}</span>`;
+            if (s.profit_fy25) p2Html = `${fmtYi(s.profit_fy25.profit_yi)}<span class="cell-sub-yoy">${fmtYoYHtml(s.profit_fy25.yoy)}</span>`;
+            if (s.profit_latest) p3Html = `<strong>${fmtYi(s.profit_latest.profit_yi)}</strong><span class="cell-sub-yoy">${escapeHtml(s.profit_latest.label)} · ${fmtYoYHtml(s.profit_latest.yoy)}</span>`;
+          }
           return `
             <tr>
               <td><strong>${escapeHtml(s.name)}</strong> <span class="num" style="color:#64748b;font-size:12px;">${escapeHtml(s.thscode)}</span></td>
@@ -3300,6 +3757,9 @@
               <td class="right num">${s.shares > 0 ? s.shares.toLocaleString("zh-CN") : "--"}</td>
               <td class="right num" style="font-weight:600;color:var(--navy);">${s.shares > 0 ? fmtMoney(s.est_div_2026) : "--"}</td>
               <td class="right num" style="font-weight:600;color:#1d4ed8;">${s.shares > 0 ? fmtMoney(s.est_div_2027) : "--"}</td>
+              <td class="right num">${p1Html}</td>
+              <td class="right num">${p2Html}</td>
+              <td class="right num">${p3Html}</td>
               <td class="right num">${fmtDps(s.ttm_dps)}</td>
               <td class="right num" style="font-weight:600;">${fmtDps(s.three_year_total_dps)}</td>
               <td class="right num">${s.three_year_count} 次</td>
@@ -3663,6 +4123,24 @@
       }
 
       // Wire events
+      el("btnProfitAnnual").addEventListener("click", () => {
+        state.profitMode = "annual";
+        el("btnProfitAnnual").classList.add("active");
+        el("btnProfitQuarterly").classList.remove("active");
+        const filtered = getFilteredStocks(getEnrichedStocks());
+        if (state.viewMode === "cards") renderCards(filtered);
+        else renderOverviewTable(filtered);
+      });
+
+      el("btnProfitQuarterly").addEventListener("click", () => {
+        state.profitMode = "quarterly";
+        el("btnProfitQuarterly").classList.add("active");
+        el("btnProfitAnnual").classList.remove("active");
+        const filtered = getFilteredStocks(getEnrichedStocks());
+        if (state.viewMode === "cards") renderCards(filtered);
+        else renderOverviewTable(filtered);
+      });
+
       el("btnViewCards").addEventListener("click", () => {
         state.viewMode = "cards";
         el("btnViewCards").classList.add("active");

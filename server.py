@@ -466,6 +466,119 @@ def fetch_fuyao_corporate_actions(thscode: str, date_from: str, date_to: str) ->
     return (res.get("data") or {}).get("item") or []
 
 
+def fetch_eastmoney_net_profits(code: str) -> Dict[str, Any]:
+    """
+    Fetch historical earnings via Eastmoney RPT_LICO_FN_CPD and compute:
+    - annual: last 3 completed fiscal years + latest YTD period (if newer year)
+    - quarterly: latest 12 standalone quarters (derived from cumulative reports)
+    - ttm_yi: sum of latest 4 standalone quarters (亿元)
+    """
+    params = urllib.parse.urlencode({
+        "reportName": "RPT_LICO_FN_CPD",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,REPORTDATE,PARENT_NETPROFIT,SJLTZ",
+        "pageNumber": "1",
+        "pageSize": "18",
+        "sortColumns": "REPORTDATE",
+        "sortTypes": "-1",
+        "filter": f'(SECURITY_CODE="{code}")',
+    })
+    url = f"https://datacenter-web.eastmoney.com/api/data/v1/get?{params}"
+    data = fetch_json_resilient(url, headers={"Referer": "https://data.eastmoney.com/"}, timeout=10.0)
+    raw_rows = (data.get("result") or {}).get("data") or []
+
+    by_dt: Dict[str, Dict[str, Optional[float]]] = {}
+    for r in raw_rows:
+        dt = parse_date_prefix(r.get("REPORTDATE"))
+        np_val = safe_float(r.get("PARENT_NETPROFIT"))
+        if not dt or np_val is None:
+            continue
+        by_dt[dt] = {"profit": np_val, "yoy": safe_float(r.get("SJLTZ"))}
+
+    if not by_dt:
+        return {}
+
+    sorted_dts = sorted(by_dt.keys())
+    latest_dt = sorted_dts[-1]
+    latest_yr = int(latest_dt[:4])
+    latest_md = latest_dt[5:10]
+    md_full_label = {"03-31": "一季", "06-30": "中报", "09-30": "三季", "12-31": "年报"}
+    md_short_label = {"03-31": "一季", "06-30": "中报", "09-30": "前三季", "12-31": "年"}
+
+    # Annual: last 3 completed 12-31 reports + latest YTD cumulative if newer year
+    annual_dts = [d for d in sorted_dts if d.endswith("-12-31")][-3:]
+    annual: List[Dict[str, Any]] = []
+    for d in annual_dts:
+        yr = d[:4]
+        rec = by_dt[d]
+        annual.append({
+            "period": yr,
+            "label": f"{yr[2:]}年",
+            "report_date": d,
+            "profit_yi": round(rec["profit"] / 1e8, 2),
+            "yoy": round(rec["yoy"], 2) if rec["yoy"] is not None else None,
+            "is_ytd": False,
+        })
+    if not latest_dt.endswith("-12-31") and (not annual_dts or latest_dt[:4] > annual_dts[-1][:4]):
+        rec = by_dt[latest_dt]
+        annual.append({
+            "period": latest_dt,
+            "label": f"{latest_dt[2:4]}{md_short_label.get(latest_md, latest_md)}",
+            "report_date": latest_dt,
+            "profit_yi": round(rec["profit"] / 1e8, 2),
+            "yoy": round(rec["yoy"], 2) if rec["yoy"] is not None else None,
+            "is_ytd": True,
+        })
+
+    # Standalone quarters derived from cumulative YTD reports
+    q_specs = [(1, "03-31", None), (2, "06-30", "03-31"), (3, "09-30", "06-30"), (4, "12-31", "09-30")]
+    raw_q_map: Dict[Tuple[int, int], Tuple[str, float]] = {}
+    years_present = sorted({int(d[:4]) for d in sorted_dts})
+    for yr in years_present:
+        for qn, md, prev_md in q_specs:
+            cur_dt = f"{yr}-{md}"
+            if cur_dt not in by_dt:
+                continue
+            if prev_md is None:
+                val = by_dt[cur_dt]["profit"]
+            else:
+                prev_dt = f"{yr}-{prev_md}"
+                if prev_dt not in by_dt:
+                    continue
+                val = by_dt[cur_dt]["profit"] - by_dt[prev_dt]["profit"]
+            raw_q_map[(yr, qn)] = (cur_dt, val)
+
+    q_keys = sorted(raw_q_map.keys())[-12:]
+    quarterly: List[Dict[str, Any]] = []
+    for yr, qn in q_keys:
+        dt, val = raw_q_map[(yr, qn)]
+        prev_yr_entry = raw_q_map.get((yr - 1, qn))
+        yoy = None
+        if prev_yr_entry and abs(prev_yr_entry[1]) > 1e-6:
+            yoy = round((val - prev_yr_entry[1]) / abs(prev_yr_entry[1]) * 100.0, 2)
+        quarterly.append({
+            "period": f"{yr}Q{qn}",
+            "label": f"{str(yr)[2:]}Q{qn}",
+            "report_date": dt,
+            "profit_yi": round(val / 1e8, 2),
+            "yoy": yoy,
+        })
+
+    ttm_yi = None
+    if len(quarterly) >= 4:
+        ttm_yi = round(sum(q["profit_yi"] for q in quarterly[-4:]), 2)
+
+    latest_rec = by_dt[latest_dt]
+    return {
+        "latest_report_date": latest_dt,
+        "latest_report_label": f"{latest_yr}{md_full_label.get(latest_md, latest_md)}",
+        "latest_ytd_yi": round(latest_rec["profit"] / 1e8, 2),
+        "latest_ytd_yoy": round(latest_rec["yoy"], 2) if latest_rec["yoy"] is not None else None,
+        "ttm_yi": ttm_yi,
+        "annual": annual,
+        "quarterly": quarterly,
+    }
+
+
 def _process_single_stock_dividends(
     meta: Dict[str, str],
     three_years_ago: str,
@@ -555,6 +668,11 @@ def _process_single_stock_dividends(
         if y in yearly_totals:
             yearly_totals[y] = round(yearly_totals[y] + e["dps"], 6)
 
+    try:
+        net_profits = fetch_eastmoney_net_profits(code)
+    except Exception:
+        net_profits = {}
+
     return {
         "thscode": thscode,
         "code": code,
@@ -568,6 +686,7 @@ def _process_single_stock_dividends(
         "latest_impl_plan": impl_events[0]["impl_plan"] if impl_events else None,
         "yearly_totals": yearly_totals,
         "fuyao_event_count": len(fuyao_ca_map.get(thscode, [])) if fuyao_ca_used else None,
+        "net_profits": net_profits,
         "events": events,
         "commitment": commitments.get(thscode, {}),
     }
