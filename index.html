@@ -573,87 +573,188 @@
     /* Calm 3-Year Net Profit Panel */
     .profit-box {
       border: 1px solid var(--border);
-      background: var(--surface-subtle);
-      border-radius: var(--radius-sm);
-      padding: 8px 10px;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .profit-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e9eef5;
+    }
+    .profit-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+    .profit-unit {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-faint);
+    }
+    .profit-meta { color: var(--text-faint); font-size: 10.5px; white-space: nowrap; }
+    .profit-ttm-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--navy);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      white-space: nowrap;
+    }
+
+    .yoy-pill {
+      display: inline-block;
+      min-width: 54px;
+      text-align: right;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 5px;
+      line-height: 1.45;
+      white-space: nowrap;
+    }
+    .yoy-pill.is-up { background: #fef2f2; color: var(--up); }
+    .yoy-pill.is-down { background: #ecfdf5; color: var(--down); }
+    .yoy-pill.is-flat { background: #f1f5f9; color: var(--flat); }
+
+    /* Annual Horizontal Bar Rows */
+    .profit-ann-list {
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
-    .profit-head {
+    .profit-ann-row {
+      display: grid;
+      grid-template-columns: 54px minmax(44px, 1fr) 68px 56px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    .profit-ann-row.is-ytd-row {
+      margin: 2px -6px -2px;
+      padding: 5px 6px 4px;
+      border-top: 1px dashed #d6e0ee;
+      background: #eff6ff;
+      border-radius: 0 0 7px 7px;
+    }
+    .profit-ann-lbl {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .profit-ann-row.is-ytd-row .profit-ann-lbl { color: #1d4ed8; }
+    .profit-ann-track {
+      height: 7px;
+      width: 100%;
+      background: #e5ebf3;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .profit-ann-row.is-ytd-row .profit-ann-track { background: #dbeafe; }
+    .profit-ann-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #94a3b8;
+      transition: width 0.25s ease;
+    }
+    .profit-ann-fill.is-latest-fy { background: #1d4ed8; }
+    .profit-ann-fill.is-ytd { background: #3b82f6; }
+    .profit-ann-fill.is-neg { background: #059669; }
+    .profit-ann-val {
+      text-align: right;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+    .profit-ann-val.is-down { color: var(--down); }
+
+    /* Quarterly 3-Year x Q1-Q4 Matrix Table */
+    .profit-q-matrix {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 2px;
+      table-layout: fixed;
+      font-size: 11.5px;
+    }
+    .profit-q-matrix th {
+      padding: 2px 4px 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-faint);
+      text-align: right;
+      border-bottom: 1px solid #e9eef5;
+    }
+    .profit-q-matrix th:first-child {
+      text-align: left;
+      width: 42px;
+    }
+    .profit-q-matrix td {
+      padding: 4px 4px;
+      text-align: right;
+      font-weight: 600;
+      color: var(--navy);
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .profit-q-matrix td.pq-yr {
+      text-align: left;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-left: 2px;
+    }
+    .profit-q-matrix td.is-latest {
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+    .profit-q-matrix td.is-neg {
+      background: #ecfdf5;
+      color: var(--down);
+      font-weight: 700;
+    }
+    .profit-q-matrix td.is-empty {
+      color: #cbd5e1;
+      font-weight: 400;
+    }
+    .profit-q-foot {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 11px;
+      padding-top: 6px;
+      border-top: 1px dashed #e2e8f0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
     }
-    .profit-title { font-weight: 700; color: var(--text-muted); }
-    .profit-meta { color: var(--text-faint); font-size: 10.5px; white-space: nowrap; }
-
-    .profit-bars-annual {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 4px;
-      align-items: end;
-    }
-    .profit-bar-col {
-      display: flex;
-      flex-direction: column;
+    .profit-q-foot-main {
+      display: inline-flex;
       align-items: center;
-      gap: 1px;
-      min-width: 0;
+      gap: 6px;
+      flex-wrap: wrap;
     }
-    .profit-bar-val { font-size: 10.5px; font-weight: 700; color: var(--navy); white-space: nowrap; }
-    .profit-bar-track {
-      width: 100%;
-      height: 30px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
+    .profit-q-foot-main strong {
+      color: var(--navy);
+      font-weight: 700;
     }
-    .profit-bar-fill {
-      width: 22px;
-      max-width: 80%;
-      border-radius: 3px 3px 0 0;
-      background: #cbd5e1;
+    .profit-q-foot-hint {
+      font-size: 10.5px;
+      color: var(--text-faint);
     }
-    .profit-bar-fill.is-latest-fy { background: #1d4ed8; }
-    .profit-bar-fill.is-ytd { background: #60a5fa; border-top: 2px dashed #1e3a8a; }
-    .profit-bar-fill.is-neg { background: #10b981; }
-    .profit-bar-lbl { font-size: 9.5px; color: var(--text-faint); white-space: nowrap; }
-    .profit-bar-yoy { font-size: 9.5px; font-weight: 600; white-space: nowrap; }
-
-    .profit-bars-quarterly {
-      display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      gap: 3px;
-      height: 40px;
-      align-items: stretch;
-    }
-    .profit-q-slot { display: flex; flex-direction: column; height: 100%; }
-    .profit-q-pos { flex: 1; display: flex; align-items: flex-end; justify-content: center; }
-    .profit-q-zero { height: 1px; background: #d1d5db; width: 100%; }
-    .profit-q-neg { height: 12px; display: flex; align-items: flex-start; justify-content: center; }
-    .profit-q-bar-pos { width: 100%; max-width: 14px; background: #94a3b8; border-radius: 2px 2px 0 0; }
-    .profit-q-bar-pos.is-recent { background: #2563eb; }
-    .profit-q-bar-neg { width: 100%; max-width: 14px; background: #059669; border-radius: 0 0 2px 2px; }
-    .profit-q-axis { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--text-faint); margin-top: -2px; }
-
-    .profit-q4-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 4px;
-    }
-    .profit-q4-cell {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 3px 4px;
-      text-align: center;
-    }
-    .profit-q4-cell .ql { display: block; font-size: 9.5px; color: var(--text-faint); }
-    .profit-q4-cell .qv { display: block; font-size: 10.5px; font-weight: 700; color: var(--navy); }
-    .profit-q4-cell .qy { display: block; font-size: 9px; font-weight: 600; }
 
     /* Calm Inline Holding & Forecast Strip */
     .holding-box {
@@ -797,7 +898,7 @@
     tbody tr:hover { background: #f8fafc; }
     tbody tr:last-child td { border-bottom: none; }
 
-    .cell-sub-yoy { display: block; font-size: 10.5px; font-weight: 600; margin-top: 1px; }
+    .cell-sub-yoy { display: block; font-size: 11px; font-weight: 600; line-height: 1.3; margin-top: 1px; }
 
     .status-badge {
       display: inline-block;
@@ -952,7 +1053,11 @@
       .stock-grid { grid-template-columns: 1fr; gap: 10px; }
       .update-item { grid-template-columns: 1fr; gap: 6px; padding: 10px 12px; }
       .update-badges { flex-direction: row; flex-wrap: wrap; align-items: center; }
-      .profit-q4-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .profit-box { padding: 9px 10px; }
+      .profit-ann-row { grid-template-columns: 52px minmax(36px, 1fr) 64px 54px; gap: 6px; }
+      .profit-q-matrix { font-size: 11px; }
+      .profit-q-matrix th:first-child { width: 38px; }
+      .profit-q-matrix td { padding: 3px 3px; }
       .section-controls-right { width: 100%; justify-content: flex-start; }
       .toast-bar { left: 10px; right: 10px; bottom: 12px; max-width: none; }
     }
@@ -3032,6 +3137,9 @@
         if (v === null || v === undefined || Number.isNaN(Number(v))) return "--";
         const n = Number(v);
         const abs = Math.abs(n);
+        if (abs >= 1000) {
+          return n.toLocaleString("zh-CN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        }
         if (abs >= 100) return n.toFixed(1);
         return n.toFixed(2);
       }
@@ -3046,6 +3154,16 @@
         return `<span class="${cls}">${sign}${n.toFixed(1)}%</span>`;
       }
 
+      function fmtYoYPillHtml(yoy) {
+        if (yoy === null || yoy === undefined || Number.isNaN(Number(yoy))) {
+          return `<span class="yoy-pill is-flat num">--</span>`;
+        }
+        const n = Number(yoy);
+        const cls = n > 0 ? "is-up" : (n < 0 ? "is-down" : "is-flat");
+        const sign = n > 0 ? "+" : "";
+        return `<span class="yoy-pill ${cls} num">${sign}${n.toFixed(1)}%</span>`;
+      }
+
       function buildProfitBoxHtml(s) {
         const np = s.net_profits || {};
         const annual = Array.isArray(np.annual) ? np.annual : [];
@@ -3054,70 +3172,85 @@
           return `<div class="profit-box"><div class="profit-head"><span class="profit-title">近3年归母净利润</span><span class="profit-meta">暂无数据</span></div></div>`;
         }
 
-        const ttmTxt = (np.ttm_yi !== null && np.ttm_yi !== undefined) ? `TTM ${fmtYi(np.ttm_yi)}亿` : "";
+        const ttmBadge = (np.ttm_yi !== null && np.ttm_yi !== undefined)
+          ? `<span class="profit-ttm-badge num">TTM ${fmtYi(np.ttm_yi)}亿</span>`
+          : "";
         const headHtml = `
           <div class="profit-head">
-            <span class="profit-title">近3年归母净利润(亿)${state.profitMode === "quarterly" ? " · 单季" : ""}</span>
-            <span class="profit-meta num">${escapeHtml(ttmTxt)}</span>
+            <span class="profit-title">${state.profitMode === "quarterly" ? "单季归母净利润" : "近3年归母净利润"}<span class="profit-unit">亿元</span></span>
+            ${ttmBadge}
           </div>
         `;
 
         if (state.profitMode === "annual") {
           const cols = annual.slice(-4);
+          const fullYearItems = cols.filter((x) => !x.is_ytd);
+          const latestFyPeriod = fullYearItems.length ? fullYearItems[fullYearItems.length - 1].period : "";
           const maxAbs = Math.max(...cols.map((x) => Math.abs(Number(x.profit_yi) || 0)), 0.01);
-          const barsHtml = cols.map((item) => {
+          const rowsHtml = cols.map((item) => {
             const val = Number(item.profit_yi) || 0;
-            const h = Math.max(4, Math.round((Math.abs(val) / maxAbs) * 38));
-            const fillCls = val < 0 ? "is-neg" : (item.is_ytd ? "is-ytd" : (item.period === "2025" ? "is-latest-fy" : ""));
+            const pct = Math.max(4, Math.min(100, Math.round((Math.abs(val) / maxAbs) * 100)));
+            const fillCls = val < 0 ? "is-neg" : (item.is_ytd ? "is-ytd" : (item.period === latestFyPeriod ? "is-latest-fy" : ""));
+            const lbl = (!item.is_ytd && /^\d{4}$/.test(String(item.period))) ? `${item.period}年` : item.label;
+            const tip = `${item.report_date}: ${fmtYi(val)}亿元${item.yoy !== null && item.yoy !== undefined ? ` · 同比 ${item.yoy > 0 ? "+" : ""}${Number(item.yoy).toFixed(1)}%` : ""}`;
             return `
-              <div class="profit-bar-col" title="${escapeHtml(item.report_date)}: ${fmtYi(val)}亿元${item.yoy !== null && item.yoy !== undefined ? ` (同比 ${item.yoy > 0 ? "+" : ""}${item.yoy}%)` : ""}">
-                <span class="profit-bar-val num ${val < 0 ? "is-down" : ""}">${fmtYi(val)}</span>
-                <div class="profit-bar-track"><div class="profit-bar-fill ${fillCls}" style="height:${h}px;"></div></div>
-                <span class="profit-bar-lbl num">${escapeHtml(item.label)}</span>
-                <span class="profit-bar-yoy num">${fmtYoYHtml(item.yoy)}</span>
+              <div class="profit-ann-row ${item.is_ytd ? "is-ytd-row" : ""}" title="${escapeHtml(tip)}">
+                <span class="profit-ann-lbl num">${escapeHtml(lbl)}</span>
+                <div class="profit-ann-track"><div class="profit-ann-fill ${fillCls}" style="width:${pct}%;"></div></div>
+                <span class="profit-ann-val num ${val < 0 ? "is-down" : ""}">${fmtYi(val)}</span>
+                ${fmtYoYPillHtml(item.yoy)}
               </div>
             `;
           }).join("");
-          return `<div class="profit-box">${headHtml}<div class="profit-bars-annual">${barsHtml}</div></div>`;
+          return `<div class="profit-box">${headHtml}<div class="profit-ann-list">${rowsHtml}</div></div>`;
         }
 
-        // Quarterly mode: 12-quarter sparkline (positive + negative support) + recent 4Q readout
-        const qList = quarterly.slice(-12);
-        const maxPos = Math.max(...qList.map((q) => Math.max(0, Number(q.profit_yi) || 0)), 0.01);
-        const maxNeg = Math.max(...qList.map((q) => Math.max(0, -(Number(q.profit_yi) || 0))), 0.01);
-        const hasNeg = qList.some((q) => Number(q.profit_yi) < 0);
-        const sparkHtml = qList.map((q, idx) => {
-          const val = Number(q.profit_yi) || 0;
-          const isRecent = idx >= qList.length - 4;
-          const tip = `${q.label} (${q.report_date}): ${fmtYi(val)}亿${q.yoy !== null && q.yoy !== undefined ? ` (同比 ${q.yoy > 0 ? "+" : ""}${q.yoy}%)` : ""}`;
-          const posBar = val >= 0
-            ? `<div class="profit-q-bar-pos ${isRecent ? "is-recent" : ""}" style="height:${Math.max(2, Math.round((val / maxPos) * (hasNeg ? 28 : 40)))}px;"></div>`
-            : "";
-          const negBar = val < 0
-            ? `<div class="profit-q-bar-neg" style="height:${Math.max(2, Math.round((Math.abs(val) / maxNeg) * 12))}px;"></div>`
-            : "";
-          return `
-            <div class="profit-q-slot" title="${escapeHtml(tip)}">
-              <div class="profit-q-pos">${posBar}</div>
-              ${hasNeg ? `<div class="profit-q-zero"></div><div class="profit-q-neg">${negBar}</div>` : `<div class="profit-q-zero"></div>`}
-            </div>
-          `;
+        // Quarterly mode: clean 3-Year x Q1-Q4 matrix table + latest quarter summary
+        const byYear = {};
+        quarterly.forEach((q) => {
+          const m = String(q.period || "").match(/^(\d{4})Q([1-4])$/);
+          if (!m) return;
+          const yr = m[1];
+          const qn = Number(m[2]);
+          if (!byYear[yr]) byYear[yr] = {};
+          byYear[yr][qn] = q;
+        });
+        const years = Object.keys(byYear).sort().slice(-3);
+        const latestQ = quarterly.length ? quarterly[quarterly.length - 1] : null;
+        const hasNeg = years.some((yr) => [1, 2, 3, 4].some((qn) => byYear[yr][qn] && Number(byYear[yr][qn].profit_yi) < 0));
+
+        const bodyRowsHtml = years.map((yr) => {
+          const cellsHtml = [1, 2, 3, 4].map((qn) => {
+            const q = byYear[yr][qn];
+            if (!q) return `<td class="num is-empty">—</td>`;
+            const val = Number(q.profit_yi) || 0;
+            const isLatest = latestQ && q.period === latestQ.period;
+            const cls = val < 0 ? "is-neg" : (isLatest ? "is-latest" : "");
+            const tip = `${q.label} (${q.report_date}): ${fmtYi(val)}亿元${q.yoy !== null && q.yoy !== undefined ? ` · 同比 ${q.yoy > 0 ? "+" : ""}${Number(q.yoy).toFixed(1)}%` : ""}`;
+            return `<td class="num ${cls}" title="${escapeHtml(tip)}">${fmtYi(val)}</td>`;
+          }).join("");
+          return `<tr><td class="pq-yr num">${escapeHtml(yr)}</td>${cellsHtml}</tr>`;
         }).join("");
-        const firstLbl = qList.length ? qList[0].label : "";
-        const lastLbl = qList.length ? qList[qList.length - 1].label : "";
-        const q4Html = qList.slice(-4).map((q) => `
-          <div class="profit-q4-cell">
-            <span class="ql num">${escapeHtml(q.label)}</span>
-            <span class="qv num ${q.profit_yi < 0 ? "is-down" : ""}">${fmtYi(q.profit_yi)}</span>
-            <span class="qy num">${fmtYoYHtml(q.yoy)}</span>
+
+        const footHtml = latestQ ? `
+          <div class="profit-q-foot">
+            <span class="profit-q-foot-main">
+              <span>最新 ${escapeHtml(latestQ.label)}</span>
+              <strong class="num ${Number(latestQ.profit_yi) < 0 ? "is-down" : ""}">${fmtYi(latestQ.profit_yi)}亿</strong>
+              ${fmtYoYPillHtml(latestQ.yoy)}
+            </span>
+            <span class="profit-q-foot-hint">${hasNeg ? "绿底为单季亏损 · 悬停看同比" : "蓝底为最新季 · 悬停看同比"}</span>
           </div>
-        `).join("");
+        ` : "";
+
         return `
           <div class="profit-box">
             ${headHtml}
-            <div class="profit-bars-quarterly">${sparkHtml}</div>
-            <div class="profit-q-axis num"><span>${escapeHtml(firstLbl)}</span><span>${hasNeg ? "绿柱为单季亏损 · 蓝柱为近4季" : "蓝柱为近4季（TTM构成）"}</span><span>${escapeHtml(lastLbl)}</span></div>
-            <div class="profit-q4-grid">${q4Html}</div>
+            <table class="profit-q-matrix">
+              <thead><tr><th>年份</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th></tr></thead>
+              <tbody>${bodyRowsHtml}</tbody>
+            </table>
+            ${footHtml}
           </div>
         `;
       }
