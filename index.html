@@ -1222,7 +1222,10 @@
             仅已实施
           </label>
         </div>
-        <span class="section-sub" id="divRowCount"></span>
+        <div style="display:inline-flex;align-items:center;gap:8px;">
+          <span class="section-sub" id="divRowCount"></span>
+          <button class="btn ghost" id="btnToggleDividendsExpand" type="button" style="display:none;padding:3px 8px;font-size:12px;">展开全部</button>
+        </div>
       </div>
       <div class="table-wrap">
         <table>
@@ -1349,6 +1352,7 @@
   <script>
     (function () {
       const UPDATES_REFRESH_MS = 300000; // 5 minutes
+      const DIVIDENDS_DEFAULT_LIMIT = 10;
 
       const state = {
         quotes: null,
@@ -1362,6 +1366,7 @@
         selectedStock: "ALL",
         yearFilter: "ALL",
         onlyImplemented: false,
+        dividendsExpanded: false,
         updateFilter: "ALL",
         updatesExpanded: false,
         topFilterMode: "ALL", // "ALL" | "HOLDINGS" | "CUSTOM"
@@ -3126,6 +3131,7 @@
         el("updatesList").querySelectorAll("[data-jump-stock]").forEach((btn) => {
           btn.addEventListener("click", () => {
             state.selectedStock = btn.getAttribute("data-jump-stock");
+            state.dividendsExpanded = false;
             renderDivStockSelect();
             renderDividendsTable();
             el("sectionDividends").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -3367,6 +3373,7 @@
         container.querySelectorAll("[data-focus-stock]").forEach((btn) => {
           btn.addEventListener("click", () => {
             state.selectedStock = btn.getAttribute("data-focus-stock");
+            state.dividendsExpanded = false;
             renderDivStockSelect();
             renderDividendsTable();
             el("sectionDividends").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -3472,14 +3479,31 @@
           return db.localeCompare(da);
         });
 
+        const limit = DIVIDENDS_DEFAULT_LIMIT;
+        const hasMore = rows.length > limit;
+        const visibleRows = (state.dividendsExpanded || !hasMore) ? rows : rows.slice(0, limit);
+
         const cntEl = el("divRowCount");
-        if (cntEl) cntEl.textContent = `共 ${rows.length} 条记录`;
+        if (cntEl) {
+          cntEl.textContent = (hasMore && !state.dividendsExpanded)
+            ? `展示前 ${limit} 条 / 共 ${rows.length} 条`
+            : `共 ${rows.length} 条记录`;
+        }
+        const btnDivExpand = el("btnToggleDividendsExpand");
+        if (btnDivExpand) {
+          if (hasMore) {
+            btnDivExpand.style.display = "inline-flex";
+            btnDivExpand.textContent = state.dividendsExpanded ? `收起至前 ${limit} 条` : `展开全部 (${rows.length})`;
+          } else {
+            btnDivExpand.style.display = "none";
+          }
+        }
         if (!rows.length) {
           el("dividendsTableBody").innerHTML = `<tr><td colspan="9" style="text-align:center;color:#64748b;padding:24px;">当前筛选条件下暂无分红记录</td></tr>`;
           return;
         }
 
-        el("dividendsTableBody").innerHTML = rows.map((e) => {
+        el("dividendsTableBody").innerHTML = visibleRows.map((e) => {
           const price = priceByThs[e.thscode] || 0;
           const singleYield = (e.is_implemented && e.dps > 0 && price > 0) ? ((e.dps / price) * 100).toFixed(2) + "%" : "--";
           let badgeCls = "badge-impl";
@@ -3929,16 +3953,24 @@
 
       el("divStockSelect").addEventListener("change", (ev) => {
         state.selectedStock = ev.target.value;
+        state.dividendsExpanded = false;
         renderDividendsTable();
       });
 
       el("yearFilter").addEventListener("change", (ev) => {
         state.yearFilter = ev.target.value;
+        state.dividendsExpanded = false;
         renderDividendsTable();
       });
 
       el("onlyImplementedToggle").addEventListener("change", (ev) => {
         state.onlyImplemented = ev.target.checked;
+        state.dividendsExpanded = false;
+        renderDividendsTable();
+      });
+
+      el("btnToggleDividendsExpand").addEventListener("click", () => {
+        state.dividendsExpanded = !state.dividendsExpanded;
         renderDividendsTable();
       });
 
