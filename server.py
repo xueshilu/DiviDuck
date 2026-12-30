@@ -40,7 +40,9 @@ DATA_DIR = BASE_DIR / "data"
 CONFIG_PATH = BASE_DIR / "config.local.json"
 COMMITMENTS_PATH = DATA_DIR / "commitments.json"
 SNAPSHOT_PATH = DATA_DIR / "snapshot_fallback.json"
+PORTFOLIO_PATH = DATA_DIR / "portfolio.json"
 MONITOR_STATE_PATH = DATA_DIR / "monitor_state.json"
+PORTFOLIO_LOCK = threading.Lock()
 INDEX_PATH = BASE_DIR / "index.html"
 SNAPSHOT_START_MARKER = "/*__SNAPSHOT_START__*/"
 SNAPSHOT_END_MARKER = "/*__SNAPSHOT_END__*/"
@@ -1034,6 +1036,118 @@ def inject_snapshot_into_html(html_text: str, payload: Dict[str, Any]) -> str:
     raise RuntimeError("index.html missing snapshot marker")
 
 
+def normalize_portfolio(raw: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    src = raw if isinstance(raw, dict) else {}
+    raw_shares = src.get("shares") if isinstance(src.get("shares"), dict) else {}
+    ordered_shares: Dict[str, int] = {}
+    for meta in STOCKS:
+        ths = meta["thscode"]
+        val = raw_shares.get(ths, 0)
+        try:
+            n = max(0, int(float(val or 0)))
+        except (TypeError, ValueError):
+            n = 0
+        ordered_shares[ths] = n
+
+    raw_custom = src.get("custom2027Dps") if isinstance(src.get("custom2027Dps"), dict) else {}
+    clean_custom: Dict[str, float] = {}
+    for meta in STOCKS:
+        ths = meta["thscode"]
+        if ths in raw_custom and raw_custom[ths] not in (None, ""):
+            try:
+                f = float(raw_custom[ths])
+                if f >= 0:
+                    clean_custom[ths] = round(f, 6)
+            except (TypeError, ValueError):
+                pass
+
+    model2027 = str(src.get("model2027") or "baseline")
+    if model2027 not in ("baseline", "avg3y", "growth5"):
+        model2027 = "baseline"
+
+    tax_mode = str(src.get("taxMode") or "pretax")
+    if tax_mode not in ("pretax", "tax10", "tax20"):
+        tax_mode = "pretax"
+
+    updated_at = str(src.get("updated_at") or "").strip() or None
+    return {
+        "updated_at": updated_at,
+        "model2027": model2027,
+        "taxMode": tax_mode,
+        "shares": ordered_shares,
+        "custom2027Dps": clean_custom,
+    }
+
+
+def load_portfolio() -> Dict[str, Any]:
+    with PORTFOLIO_LOCK:
+        if PORTFOLIO_PATH.exists():
+            try:
+                return normalize_portfolio(json.loads(PORTFOLIO_PATH.read_text(encoding="utf-8")))
+            except Exception:
+                pass
+        return normalize_portfolio({})
+
+
+def save_portfolio(raw: Dict[str, Any]) -> Dict[str, Any]:
+    normalized = normalize_portfolio(raw)
+    normalized["updated_at"] = now_cn().strftime("%Y-%m-%d %H:%M:%S")
+    with PORTFOLIO_LOCK:
+        PORTFOLIO_PATH.parent.mkdir(parents=True, exist_ok=True)
+        tmp = PORTFOLIO_PATH.with_suffix(".tmp")
+        tmp.write_text(json.dumps(normalized, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        tmp.replace(PORTFOLIO_PATH)
+    return {"ok": True, "portfolio": normalized}
+
+
+def sync_portfolio_to_github() -> Dict[str, Any]:
+    with PORTFOLIO_LOCK:
+        def _git(*args: str) -> subprocess.CompletedProcess[str]:
+            return subprocess.run(
+                ["git", *args],
+                cwd=str(BASE_DIR),
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+
+        status = _git("status", "--porcelain", "--", "data/portfolio.json")
+        if status.returncode != 0:
+            raise RuntimeError(status.stderr.strip() or "git status failed")
+        if not status.stdout.strip():
+            return {
+                "ok": True,
+                "pushed": False,
+                "message": "仓库中的 data/portfolio.json 已是最新，无需重复推送",
+            }
+
+        add_res = _git("add", "--", "data/portfolio.json")
+        if add_res.returncode != 0:
+            raise RuntimeError(add_res.stderr.strip() or "git add failed")
+
+        commit_res = _git("commit", "--only", "data/portfolio.json", "-m", "chore: update portfolio holdings")
+        if commit_res.returncode != 0:
+            raise RuntimeError((commit_res.stderr or commit_res.stdout).strip() or "git commit failed")
+
+        rebase_res = _git("pull", "--rebase", "origin", "main")
+        if rebase_res.returncode != 0:
+            _git("rebase", "--abort")
+            raise RuntimeError((rebase_res.stderr or rebase_res.stdout).strip() or "git pull --rebase failed")
+
+        push_res = _git("push", "origin", "main")
+        if push_res.returncode != 0:
+            raise RuntimeError((push_res.stderr or push_res.stdout).strip() or "git push failed")
+
+        sha_res = _git("rev-parse", "--short", "HEAD")
+        short_sha = sha_res.stdout.strip() if sha_res.returncode == 0 else ""
+        return {
+            "ok": True,
+            "pushed": True,
+            "commit": short_sha,
+            "message": f"持仓已提交并推送到 GitHub（{short_sha}），Pages 约 1 分钟内自动更新",
+        }
+
+
 class AppHandler(BaseHTTPRequestHandler):
     server_version = "AShareDividendMonitor/2.0"
 
@@ -1072,6 +1186,21 @@ class AppHandler(BaseHTTPRequestHandler):
         if path == "/data/snapshot_fallback.json":
             self._send_file(SNAPSHOT_PATH, "application/json; charset=utf-8")
             return
+        if path == "/data/portfolio.json":
+            if not PORTFOLIO_PATH.exists():
+                self._send_json(load_portfolio())
+                return
+            data = PORTFOLIO_PATH.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        if path == "/api/portfolio":
+            self._send_json({"ok": True, "portfolio": load_portfolio()})
+            return
         if path == "/api/health":
             self._send_json({
                 "ok": True,
@@ -1105,6 +1234,21 @@ class AppHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         parsed = urllib.parse.urlparse(self.path)
+        if parsed.path == "/api/portfolio":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                raw = self.rfile.read(length) if length > 0 else b"{}"
+                body = json.loads(raw.decode("utf-8"))
+                self._send_json(save_portfolio(body))
+            except Exception as e:
+                self._send_json({"ok": False, "error": str(e)}, status=400)
+            return
+        if parsed.path == "/api/portfolio/sync-github":
+            try:
+                self._send_json(sync_portfolio_to_github())
+            except Exception as e:
+                self._send_json({"ok": False, "error": str(e)}, status=500)
+            return
         if parsed.path == "/api/updates/ack":
             try:
                 length = int(self.headers.get("Content-Length", "0"))

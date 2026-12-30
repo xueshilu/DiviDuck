@@ -995,6 +995,87 @@
       font-size: 13.5px;
     }
 
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+    .sync-pill.ok { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .sync-pill.dirty { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .sync-pill.err { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+
+    /* Repo Sync Modal (GitHub Pages mode) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: min(640px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-head h3 { margin: 0; font-size: 15.5px; color: var(--navy); }
+    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; font-size: 13px; }
+    .modal-section {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .modal-section-title { font-weight: 700; color: var(--navy); font-size: 13px; }
+    .modal-input {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-family: var(--font-mono);
+      background: #fff;
+    }
+    .modal-textarea {
+      width: 100%;
+      min-height: 170px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.45;
+      background: #fff;
+      color: var(--text);
+      resize: vertical;
+    }
+    .modal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
     @media (max-width: 1120px) {
       .stock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1088,7 +1169,7 @@
         <div class="portfolio-title">
           <h2>我的持仓与 2026 / 2027 分红预估</h2>
           <span class="section-badge" id="portfolioScopeBadge">全部标的</span>
-          <span style="font-size:11.5px;color:#475569;">仅保存在当前浏览器 localStorage，不上传服务器</span>
+          <span class="sync-pill" id="portfolioSyncStatus">正在读取 data/portfolio.json...</span>
         </div>
         <div class="portfolio-controls">
           <label>2027 测算模型:
@@ -1106,6 +1187,8 @@
             </select>
           </label>
           <button class="btn secondary" id="btnTogglePortfolioEditor" type="button">批量编辑持仓</button>
+          <button class="btn primary" id="btnSyncPortfolioRepo" type="button">同步持仓到 GitHub</button>
+          <button class="btn" id="btnReloadPortfolioRepo" type="button">从仓库重载</button>
           <button class="btn" id="btnClearHoldings" type="button">清空持仓</button>
         </div>
       </div>
@@ -1281,9 +1364,43 @@
       1）<strong>实时行情（手动刷新）+ 双模式运行</strong>：本机服务模式下优先接入 <strong>同花顺金融数据 API（fuyao.aicubes.cn）</strong>，异常时自动降级至 <strong>东方财富 / 腾讯财经</strong>；托管于 <strong>GitHub Pages</strong> 时自动切换为浏览器直连 HTTPS 模式（优先东方财富 Push2，异常自动切换腾讯财经），无需暴露任何 API Key。打开页面时加载最新股价，后续可通过右上角「立即刷新股价」手动更新。未开盘时（盘前/集合竞价）自动以最近收盘价展示股价并计算股息率。<br />
       2）<strong>非股价发现更新引擎</strong>：支持对 11 只标的的分红方案进度、除权登记日与新增分红/回报规划/章程公告进行差量比对（本机模式持久化至本地状态文件，Pages 模式持久化至浏览器 <code>localStorage</code> 并定期吸收 GitHub Actions 同步的基线快照），一旦发现新派息方案、进度变更或新公告即高亮提醒并动态并入来源列表。<br />
       3）<strong>分红口径</strong>：<strong>TTM 动态股息率</strong> = 近 365 天已实施除权除息的税前每股派息总额 ÷ 实时最新股价（未开盘时使用最近收盘价）；已对紫金矿业 2026 中期预披露(不少于3.8元)与实派 4.20 元、双汇发展 2026 中期不分配做去重校正。<br />
-      4）<strong>持仓与分红预估口径</strong>：持仓股数与自定义 2027 预计每股派息仅存储在当前浏览器 <code>localStorage</code>（隐私安全，不会上传到任何服务器或 GitHub）。<strong>2026 预估分红</strong> = 持仓股数 × 2026 除权年度已实派每股股息（若该股 2026 年尚未除权则按 TTM 回退）× 税率系数；<strong>2027 预计分红</strong> = 持仓股数 × 选定模型每股预测值（基线延续 / 近3年均值 / +5%，均不低于已知年度每股金额保底，如伊利股份 1.22 元/股，亦可手动覆盖）× 税率系数。以上数据与预测仅供参考，不构成投资建议。
+      4）<strong>持仓与分红预估口径</strong>：持仓股数、预测模型、税率口径及自定义 2027 派息持久化存储于仓库文件 <code>data/portfolio.json</code>（所有设备打开即自动加载；注意该文件随公开仓库可见，请勿填写任何隐私凭证）。本机模式下修改会自动落盘并可一键推送至 GitHub；Pages 模式下可填可选本机 Token 一键提交或复制 JSON 跳转 GitHub 编辑页更新。<strong>2026 预估分红</strong> = 持仓股数 × 2026 除权年度已实派每股股息（若该股 2026 年尚未除权则按 TTM 回退）× 税率系数；<strong>2027 预计分红</strong> = 持仓股数 × 选定模型每股预测值（基线延续 / 近3年均值 / +5%，均不低于已知年度每股金额保底，如伊利股份 1.22 元/股，亦可手动覆盖）× 税率系数。以上数据与预测仅供参考，不构成投资建议。
     </div>
   </main>
+
+  <div class="modal-backdrop" id="repoSyncModal" role="dialog" aria-modal="true" aria-labelledby="repoSyncTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="repoSyncTitle">同步持仓到 GitHub（data/portfolio.json）</h3>
+        <button type="button" class="btn" id="btnCloseRepoModal" style="padding:4px 9px;">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div style="color:var(--text-muted);font-size:12.5px;line-height:1.5;">
+          目标文件：<a href="https://github.com/xueshilu/DiviDuck/blob/main/data/portfolio.json" target="_blank" rel="noopener"><code>xueshilu/DiviDuck/data/portfolio.json</code> ↗</a>。提交后 GitHub Actions 会自动重新发布 GitHub Pages，所有设备刷新即可加载最新持仓。
+        </div>
+        <div class="modal-section">
+          <div class="modal-section-title">方式一：使用 GitHub Token 一键提交（推荐多设备常用）</div>
+          <div style="font-size:12px;color:var(--text-muted);">
+            可填入仅含 <code>DiviDuck</code> 仓库 <code>Contents: Read and write</code> 权限的 Fine-grained PAT。Token 仅保存在当前浏览器 <code>localStorage</code>，不会写入仓库。
+          </div>
+          <input type="password" class="modal-input" id="githubTokenInput" placeholder="github_pat_... 或 ghp_..." autocomplete="off" />
+          <div class="modal-actions">
+            <button type="button" class="btn primary" id="btnPushPortfolioApi">一键提交到 GitHub</button>
+            <button type="button" class="btn" id="btnClearGithubToken">清除本机 Token</button>
+            <span id="repoPushMsg" style="font-size:12px;color:var(--text-muted);"></span>
+          </div>
+        </div>
+        <div class="modal-section">
+          <div class="modal-section-title">方式二：免 Token 手动粘贴（零配置）</div>
+          <textarea class="modal-textarea" id="portfolioJsonPreview" readonly></textarea>
+          <div class="modal-actions">
+            <button type="button" class="btn secondary" id="btnCopyAndEditRepo">复制 JSON 并打开 GitHub 编辑页 ↗</button>
+            <button type="button" class="btn" id="btnCopyPortfolioJson">仅复制 JSON</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div class="toast-bar" id="toastBar"></div>
 
@@ -1312,11 +1429,13 @@
         topMultiSelect: false,
         portfolioEditorOpen: false,
         portfolio: {
+          updated_at: null,
           shares: {},
           custom2027Dps: {},
           model2027: "baseline",
           taxMode: "pretax"
         },
+        portfolioDirty: false,
         isFetchingQuotes: false,
         isScanningUpdates: false,
         runtimeMode: "pages",
@@ -1325,6 +1444,12 @@
 
       const LOCAL_STATE_KEY = "ashare_dividend_monitor_state_v1";
       const PORTFOLIO_STORAGE_KEY = "dividuck_portfolio_v1";
+      const GITHUB_OWNER = "xueshilu";
+      const GITHUB_REPO = "DiviDuck";
+      const GITHUB_BRANCH = "main";
+      const GITHUB_PORTFOLIO_PATH = "data/portfolio.json";
+      const GITHUB_TOKEN_KEY = "dividuck_github_pat_v1";
+      let _portfolioSaveTimer = null;
       const FLOOR_2027_DPS = {
         "600887.SH": 1.22 // 伊利股份《未来三年(2025-2027年)股东回报规划》承诺每股≥1.22元
       };
@@ -2147,29 +2272,69 @@
         return "基线延续";
       }
 
+      function normalizePortfolioObject(parsed) {
+        const src = (parsed && typeof parsed === "object") ? parsed : {};
+        const shares = {};
+        if (src.shares && typeof src.shares === "object") {
+          Object.keys(src.shares).forEach((k) => {
+            const n = Math.max(0, Math.floor(Number(src.shares[k]) || 0));
+            if (n > 0) shares[k] = n;
+          });
+        }
+        const custom2027Dps = {};
+        if (src.custom2027Dps && typeof src.custom2027Dps === "object") {
+          Object.keys(src.custom2027Dps).forEach((k) => {
+            const val = src.custom2027Dps[k];
+            if (val === null || val === undefined || val === "") return;
+            const n = Number(val);
+            if (Number.isFinite(n) && n >= 0) custom2027Dps[k] = n;
+          });
+        }
+        const model2027 = ["baseline", "avg3y", "growth5"].includes(src.model2027) ? src.model2027 : "baseline";
+        const taxMode = ["pretax", "tax10", "tax20"].includes(src.taxMode) ? src.taxMode : "pretax";
+        const updated_at = src.updated_at ? String(src.updated_at) : null;
+        return { updated_at, shares, custom2027Dps, model2027, taxMode };
+      }
+
+      function buildPortfolioRepoPayload() {
+        const metas = getTrackedStocksMeta();
+        const orderedShares = {};
+        const customOut = {};
+        metas.forEach((m) => {
+          orderedShares[m.thscode] = Math.max(0, Math.floor(Number((state.portfolio.shares || {})[m.thscode]) || 0));
+          if (Object.prototype.hasOwnProperty.call(state.portfolio.custom2027Dps || {}, m.thscode)) {
+            customOut[m.thscode] = Number(state.portfolio.custom2027Dps[m.thscode]);
+          }
+        });
+        Object.keys(state.portfolio.shares || {}).forEach((k) => {
+          if (!Object.prototype.hasOwnProperty.call(orderedShares, k)) {
+            orderedShares[k] = Math.max(0, Math.floor(Number(state.portfolio.shares[k]) || 0));
+          }
+        });
+        return {
+          updated_at: state.portfolio.updated_at || nowBeijing().fetched_at,
+          model2027: state.portfolio.model2027 || "baseline",
+          taxMode: state.portfolio.taxMode || "pretax",
+          shares: orderedShares,
+          custom2027Dps: customOut
+        };
+      }
+
+      function updatePortfolioSyncStatus(text, tone = "") {
+        const node = el("portfolioSyncStatus");
+        if (!node) return;
+        node.textContent = text;
+        node.className = `sync-pill${tone ? " " + tone : ""}`;
+      }
+
       function loadPortfolioState() {
-        const fallback = { shares: {}, custom2027Dps: {}, model2027: "baseline", taxMode: "pretax" };
+        const fallback = { updated_at: null, shares: {}, custom2027Dps: {}, model2027: "baseline", taxMode: "pretax" };
         try {
           const raw = localStorage.getItem(PORTFOLIO_STORAGE_KEY);
           if (!raw) return fallback;
           const parsed = JSON.parse(raw);
-          const shares = {};
-          if (parsed && parsed.shares && typeof parsed.shares === "object") {
-            Object.keys(parsed.shares).forEach((k) => {
-              const n = Math.max(0, Math.floor(Number(parsed.shares[k]) || 0));
-              if (n > 0) shares[k] = n;
-            });
-          }
-          const custom2027Dps = {};
-          if (parsed && parsed.custom2027Dps && typeof parsed.custom2027Dps === "object") {
-            Object.keys(parsed.custom2027Dps).forEach((k) => {
-              const n = Number(parsed.custom2027Dps[k]);
-              if (Number.isFinite(n) && n >= 0) custom2027Dps[k] = n;
-            });
-          }
-          const model2027 = ["baseline", "avg3y", "growth5"].includes(parsed.model2027) ? parsed.model2027 : "baseline";
-          const taxMode = ["pretax", "tax10", "tax20"].includes(parsed.taxMode) ? parsed.taxMode : "pretax";
-          return { shares, custom2027Dps, model2027, taxMode };
+          state.portfolioDirty = Boolean(parsed && parsed._dirty);
+          return normalizePortfolioObject(parsed);
         } catch (e) {
           return fallback;
         }
@@ -2177,8 +2342,176 @@
 
       function savePortfolioState() {
         try {
-          localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify(state.portfolio));
+          localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify({
+            ...state.portfolio,
+            _dirty: Boolean(state.portfolioDirty)
+          }));
         } catch (e) {}
+      }
+
+      async function savePortfolioToLocalServer() {
+        if (state.runtimeMode !== "local") return;
+        updatePortfolioSyncStatus("正在写入 data/portfolio.json...", "dirty");
+        try {
+          const resp = await fetch("/api/portfolio", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(buildPortfolioRepoPayload())
+          });
+          const res = await resp.json();
+          if (res && res.ok && res.portfolio) {
+            state.portfolio.updated_at = res.portfolio.updated_at;
+            state.portfolioDirty = false;
+            savePortfolioState();
+            updatePortfolioSyncStatus(`已保存 data/portfolio.json (${(res.portfolio.updated_at || "").slice(11)})`, "ok");
+          } else {
+            throw new Error((res && res.error) || `HTTP ${resp.status}`);
+          }
+        } catch (e) {
+          updatePortfolioSyncStatus("写入本地文件失败", "err");
+        }
+      }
+
+      function persistPortfolioChange() {
+        state.portfolio.updated_at = nowBeijing().fetched_at;
+        if (state.runtimeMode === "local") {
+          state.portfolioDirty = false;
+          savePortfolioState();
+          updatePortfolioSyncStatus("正在保存...", "dirty");
+          clearTimeout(_portfolioSaveTimer);
+          _portfolioSaveTimer = setTimeout(() => { savePortfolioToLocalServer(); }, 400);
+        } else {
+          state.portfolioDirty = true;
+          savePortfolioState();
+          updatePortfolioSyncStatus("本地已暂存，点「同步持仓到 GitHub」持久化", "dirty");
+        }
+      }
+
+      async function loadPortfolioFromRepo(forceOverride = false) {
+        if (state.isFileMode) {
+          updatePortfolioSyncStatus("离线 file:// 模式（仅本机缓存）", "dirty");
+          return false;
+        }
+        try {
+          const url = state.runtimeMode === "local"
+            ? "/api/portfolio"
+            : `./data/portfolio.json?t=${Date.now()}`;
+          const resp = await fetchWithTimeout(url, { cache: "no-store" }, 5000);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const raw = await resp.json();
+          const repoObj = normalizePortfolioObject(raw && raw.portfolio ? raw.portfolio : raw);
+          const localTs = state.portfolio.updated_at || "";
+          const repoTs = repoObj.updated_at || "";
+          const shouldAdopt = forceOverride
+            || state.runtimeMode === "local"
+            || !state.portfolioDirty
+            || (repoTs && repoTs >= localTs);
+
+          if (shouldAdopt) {
+            state.portfolio = repoObj;
+            state.portfolioDirty = false;
+            savePortfolioState();
+            updatePortfolioSyncStatus(
+              `已同步 data/portfolio.json${repoTs ? " (" + repoTs.slice(5, 16) + ")" : ""}`,
+              "ok"
+            );
+            return true;
+          } else {
+            updatePortfolioSyncStatus("本地有未同步改动（可点「同步持仓到 GitHub」）", "dirty");
+            return false;
+          }
+        } catch (e) {
+          updatePortfolioSyncStatus("读取 data/portfolio.json 失败，使用本机缓存", "err");
+          return false;
+        }
+      }
+
+      function encodeUtf8Base64(str) {
+        return btoa(unescape(encodeURIComponent(str)));
+      }
+
+      function openRepoSyncModal() {
+        const modal = el("repoSyncModal");
+        const jsonStr = JSON.stringify(buildPortfolioRepoPayload(), null, 2) + "\n";
+        el("portfolioJsonPreview").value = jsonStr;
+        el("repoPushMsg").textContent = "";
+        try {
+          const savedTok = localStorage.getItem(GITHUB_TOKEN_KEY) || "";
+          if (savedTok) el("githubTokenInput").value = savedTok;
+        } catch (e) {}
+        modal.classList.add("open");
+      }
+
+      function closeRepoSyncModal() {
+        el("repoSyncModal").classList.remove("open");
+      }
+
+      async function pushPortfolioViaGitHubApi() {
+        const tokInput = el("githubTokenInput");
+        const msgEl = el("repoPushMsg");
+        const btn = el("btnPushPortfolioApi");
+        const token = (tokInput.value || "").trim();
+        if (!token) {
+          msgEl.style.color = "#b91c1c";
+          msgEl.textContent = "请先填入 GitHub Token（或使用下方方式二）";
+          return;
+        }
+        try { localStorage.setItem(GITHUB_TOKEN_KEY, token); } catch (e) {}
+        btn.disabled = true;
+        msgEl.style.color = "#475569";
+        msgEl.textContent = "正在提交到 GitHub...";
+
+        try {
+          const apiBase = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_PORTFOLIO_PATH}`;
+          const headers = {
+            "Accept": "application/vnd.github+json",
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+          };
+          let sha = null;
+          const getResp = await fetch(`${apiBase}?ref=${encodeURIComponent(GITHUB_BRANCH)}&t=${Date.now()}`, { headers });
+          if (getResp.ok) {
+            const meta = await getResp.json();
+            sha = meta.sha || null;
+          } else if (getResp.status !== 404) {
+            throw new Error(`读取文件失败 (HTTP ${getResp.status})`);
+          }
+
+          const payload = buildPortfolioRepoPayload();
+          payload.updated_at = nowBeijing().fetched_at;
+          const contentText = JSON.stringify(payload, null, 2) + "\n";
+          el("portfolioJsonPreview").value = contentText;
+
+          const body = {
+            message: "chore: update portfolio holdings",
+            content: encodeUtf8Base64(contentText),
+            branch: GITHUB_BRANCH
+          };
+          if (sha) body.sha = sha;
+
+          const putResp = await fetch(apiBase, {
+            method: "PUT",
+            headers,
+            body: JSON.stringify(body)
+          });
+          const putJson = await putResp.json().catch(() => ({}));
+          if (!putResp.ok) {
+            throw new Error(putJson.message || `提交失败 (HTTP ${putResp.status})`);
+          }
+
+          state.portfolio.updated_at = payload.updated_at;
+          state.portfolioDirty = false;
+          savePortfolioState();
+          updatePortfolioSyncStatus(`已提交 GitHub (${payload.updated_at.slice(11)})`, "ok");
+          msgEl.style.color = "#047857";
+          msgEl.textContent = "提交成功！Pages 约 1 分钟内自动更新";
+          showToast("持仓已提交到 GitHub 仓库 data/portfolio.json");
+        } catch (err) {
+          msgEl.style.color = "#b91c1c";
+          msgEl.textContent = err.message || "提交失败，请检查 Token 权限";
+        } finally {
+          btn.disabled = false;
+        }
       }
 
       function getFilteredStocks(allItems) {
@@ -2527,7 +2860,7 @@
           btn.addEventListener("click", () => {
             const ths = btn.getAttribute("data-reset-dps27");
             delete state.portfolio.custom2027Dps[ths];
-            savePortfolioState();
+            persistPortfolioChange();
             renderAll();
           });
         });
@@ -2601,7 +2934,7 @@
         const n = cleaned === "" ? 0 : Math.max(0, Math.floor(Number(cleaned) || 0));
         if (n > 0) state.portfolio.shares[thscode] = n;
         else delete state.portfolio.shares[thscode];
-        savePortfolioState();
+        persistPortfolioChange();
         syncLivePortfolioDom(thscode, sourceEl);
       }
 
@@ -2615,7 +2948,7 @@
             state.portfolio.custom2027Dps[thscode] = n;
           }
         }
-        savePortfolioState();
+        persistPortfolioChange();
         syncLivePortfolioDom(thscode, sourceEl);
       }
 
@@ -2926,7 +3259,7 @@
             const cur = Math.max(0, Math.floor(Number(state.portfolio.shares[ths]) || 0));
             const next = cur + delta;
             state.portfolio.shares[ths] = next;
-            savePortfolioState();
+            persistPortfolioChange();
             const cardInp = container.querySelector(`[data-card-shares="${ths}"]`);
             if (cardInp) cardInp.value = String(next);
             syncLivePortfolioDom(ths, cardInp);
@@ -3301,6 +3634,7 @@
             if (qRes && qRes.ok) state.quotes = qRes;
             if (dRes && dRes.ok) state.dividends = dRes;
             if (uRes && uRes.ok) state.updates = uRes;
+            await loadPortfolioFromRepo(true);
             renderAll();
           } catch (e) {
             console.warn("Live fetch fallback:", e);
@@ -3314,9 +3648,10 @@
                 if (snap && snap.quotes && snap.quotes.ok) state.quotes = snap.quotes;
                 if (snap && snap.dividends && snap.dividends.ok) state.dividends = snap.dividends;
                 if (snap && snap.updates && snap.updates.ok) state.updates = snap.updates;
-                renderAll();
               }
             } catch (e) {}
+            await loadPortfolioFromRepo(false);
+            renderAll();
           }
           await fetchQuotes();
           scanNonPriceUpdates(false);
@@ -3358,13 +3693,13 @@
 
       el("model2027Select").addEventListener("change", (ev) => {
         state.portfolio.model2027 = ev.target.value;
-        savePortfolioState();
+        persistPortfolioChange();
         renderAll();
       });
 
       el("taxModeSelect").addEventListener("change", (ev) => {
         state.portfolio.taxMode = ev.target.value;
-        savePortfolioState();
+        persistPortfolioChange();
         renderAll();
       });
 
@@ -3372,6 +3707,40 @@
         state.portfolioEditorOpen = !state.portfolioEditorOpen;
         const allItems = getEnrichedStocks();
         renderPortfolioEditor(getFilteredStocks(allItems));
+      });
+
+      el("btnSyncPortfolioRepo").addEventListener("click", async () => {
+        if (state.runtimeMode === "local") {
+          const btn = el("btnSyncPortfolioRepo");
+          btn.disabled = true;
+          btn.textContent = "同步中...";
+          try {
+            clearTimeout(_portfolioSaveTimer);
+            await savePortfolioToLocalServer();
+            const res = await fetch("/api/portfolio/sync-github", { method: "POST" }).then((r) => r.json());
+            if (res && res.ok) {
+              updatePortfolioSyncStatus(res.pushed ? `已推送 GitHub (${res.commit || "main"})` : "仓库已是最新", "ok");
+              showToast(res.message || "已同步到 GitHub");
+            } else {
+              updatePortfolioSyncStatus("推送 GitHub 失败", "err");
+              showToast(`推送失败：${(res && res.error) || "请检查网络或 git 状态"}`);
+            }
+          } catch (e) {
+            updatePortfolioSyncStatus("推送 GitHub 失败", "err");
+            showToast("推送失败，请检查本地服务与网络连接");
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "同步持仓到 GitHub";
+          }
+        } else {
+          openRepoSyncModal();
+        }
+      });
+
+      el("btnReloadPortfolioRepo").addEventListener("click", async () => {
+        const ok = await loadPortfolioFromRepo(true);
+        renderAll();
+        showToast(ok ? "已从仓库 data/portfolio.json 重新加载持仓" : "加载失败，保留当前本机持仓");
       });
 
       el("btnClearHoldings").addEventListener("click", () => {
@@ -3382,10 +3751,44 @@
         }
         state.portfolio.shares = {};
         state.portfolio.custom2027Dps = {};
-        savePortfolioState();
+        persistPortfolioChange();
         if (state.topFilterMode === "HOLDINGS") state.topFilterMode = "ALL";
         renderAll();
         showToast("已清空全部持仓股数与自定义预测值");
+      });
+
+      el("btnCloseRepoModal").addEventListener("click", () => closeRepoSyncModal());
+      el("repoSyncModal").addEventListener("click", (ev) => {
+        if (ev.target === el("repoSyncModal")) closeRepoSyncModal();
+      });
+      el("btnPushPortfolioApi").addEventListener("click", () => pushPortfolioViaGitHubApi());
+      el("btnClearGithubToken").addEventListener("click", () => {
+        try { localStorage.removeItem(GITHUB_TOKEN_KEY); } catch (e) {}
+        el("githubTokenInput").value = "";
+        el("repoPushMsg").style.color = "#475569";
+        el("repoPushMsg").textContent = "已清除本机保存的 Token";
+      });
+      el("btnCopyPortfolioJson").addEventListener("click", async () => {
+        const txt = el("portfolioJsonPreview").value;
+        try {
+          await navigator.clipboard.writeText(txt);
+          showToast("已复制 data/portfolio.json 内容");
+        } catch (e) {
+          el("portfolioJsonPreview").select();
+          document.execCommand("copy");
+          showToast("已复制 data/portfolio.json 内容");
+        }
+      });
+      el("btnCopyAndEditRepo").addEventListener("click", async () => {
+        const txt = el("portfolioJsonPreview").value;
+        try {
+          await navigator.clipboard.writeText(txt);
+        } catch (e) {
+          el("portfolioJsonPreview").select();
+          document.execCommand("copy");
+        }
+        window.open(`https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/edit/${GITHUB_BRANCH}/${GITHUB_PORTFOLIO_PATH}`, "_blank", "noopener");
+        showToast("已复制 JSON，请在新标签页全选粘贴并点击 Commit changes");
       });
 
       el("yearFilter").addEventListener("change", (ev) => {
