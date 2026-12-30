@@ -725,9 +725,280 @@
       line-height: 1.65;
     }
 
+    /* Top Global Stock Filter Bar */
+    .top-filter-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .top-filter-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .top-filter-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-filter-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .top-filter-status {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .stock-pill-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    /* Portfolio Holding & Forecast Panel */
+    .portfolio-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 22px;
+      overflow: hidden;
+    }
+
+    .portfolio-header {
+      padding: 13px 18px;
+      background: linear-gradient(90deg, #f8fafc 0%, #f0fdf4 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .portfolio-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .portfolio-title h2 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .portfolio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .portfolio-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding: 14px 18px;
+    }
+
+    .portfolio-metric {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .portfolio-metric.highlight {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .portfolio-metric .pm-label {
+      font-size: 11.5px;
+      color: var(--text-faint);
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .portfolio-metric .pm-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 4px 0 2px;
+      letter-spacing: -0.02em;
+    }
+
+    .portfolio-metric .pm-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .portfolio-editor-wrap {
+      border-top: 1px solid var(--border);
+      background: #fcfdff;
+    }
+
+    .portfolio-editor-note {
+      padding: 9px 18px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .portfolio-editor-wrap tfoot td {
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--navy);
+      border-top: 1px solid var(--border-strong);
+      border-bottom: none;
+    }
+
+    /* Card Inline Holding Input & Forecast */
+    .holding-box {
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .holding-input-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .holding-input-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .shares-input, .dps2027-input {
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      color: var(--navy);
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .shares-input { width: 98px; text-align: right; }
+    .dps2027-input { width: 78px; text-align: right; }
+
+    .shares-input:focus, .dps2027-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.16);
+    }
+
+    .quick-step-btn {
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-muted);
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quick-step-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .holding-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .holding-metric {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #dcfce7;
+      border-radius: 7px;
+      padding: 5px 7px;
+    }
+
+    .holding-metric .hk {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-faint);
+    }
+
+    .holding-metric .hv {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .reset-dps-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 11px;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+    .reset-dps-btn:hover { text-decoration: underline; }
+
+    .empty-filter-box {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
     @media (max-width: 1120px) {
       .stock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .portfolio-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @media (max-width: 768px) {
@@ -741,6 +1012,9 @@
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
       .kpi-card { padding: 12px 13px; }
       .kpi-value { font-size: 19px; }
+      .portfolio-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; padding: 12px; }
+      .portfolio-metric .pm-val { font-size: 16.5px; }
+      .holding-metrics-row { grid-template-columns: 1fr 1fr 1fr; }
       .stock-grid { grid-template-columns: 1fr; gap: 12px; }
       .update-item { grid-template-columns: 1fr; gap: 8px; padding: 11px 14px; }
       .update-badges { flex-direction: row; flex-wrap: wrap; align-items: center; }
@@ -792,8 +1066,76 @@
   <main class="container">
     <div class="api-banner" id="apiBanner" style="display:none;"></div>
 
+    <!-- Top Global Stock Filter Bar -->
+    <section class="top-filter-bar" id="topStockFilterBar">
+      <div class="top-filter-head">
+        <div class="top-filter-left">
+          <span class="top-filter-label">全局股票筛选</span>
+          <div class="filter-pills" id="topFilterModePills"></div>
+          <button type="button" class="btn" id="btnTopMultiSelect" style="padding:4px 9px;font-size:12px;">多选</button>
+        </div>
+        <span class="top-filter-status" id="topFilterStatus">当前展示全部 11 只标的（联动筛选全看板）</span>
+      </div>
+      <div class="filter-pills" id="topStockFilterPills"></div>
+    </section>
+
     <!-- KPI Strip -->
     <section class="kpi-grid" id="kpiGrid"></section>
+
+    <!-- Portfolio Holdings & 2026 / 2027 Dividend Forecast Panel -->
+    <section class="portfolio-panel" id="portfolioPanel">
+      <div class="portfolio-header">
+        <div class="portfolio-title">
+          <h2>我的持仓与 2026 / 2027 分红预估</h2>
+          <span class="section-badge" id="portfolioScopeBadge">全部标的</span>
+          <span style="font-size:11.5px;color:#475569;">仅保存在当前浏览器 localStorage，不上传服务器</span>
+        </div>
+        <div class="portfolio-controls">
+          <label>2027 测算模型:
+            <select id="model2027Select">
+              <option value="baseline">基线延续（TTM + 承诺保底）</option>
+              <option value="avg3y">近3年均值（兼顾周期波动）</option>
+              <option value="growth5">稳健增长（TTM × 1.05）</option>
+            </select>
+          </label>
+          <label>红利税口径:
+            <select id="taxModeSelect">
+              <option value="pretax">税前 / 持股≥1年免税</option>
+              <option value="tax10">税后 90%（持股1月~1年）</option>
+              <option value="tax20">税后 80%（持股≤1月）</option>
+            </select>
+          </label>
+          <button class="btn secondary" id="btnTogglePortfolioEditor" type="button">批量编辑持仓</button>
+          <button class="btn" id="btnClearHoldings" type="button">清空持仓</button>
+        </div>
+      </div>
+      <div class="portfolio-summary-grid" id="portfolioSummaryGrid"></div>
+      <div class="portfolio-editor-wrap" id="portfolioEditorWrap" style="display:none;">
+        <div class="portfolio-editor-note">
+          <span>直接输入持仓股数（整数股，如 <code>1000</code>、<code>10000</code>），亦可按个股自定义 2027 预计每股派息（留空则自动使用上方测算模型及硬性承诺保底）。</span>
+          <span id="portfolioEditorHint">伊利股份（600887.SH）已自动应用 2025–2027 每股 ≥ 1.22 元保底</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>标的 / 代码</th>
+                <th class="right">当前股价</th>
+                <th class="right">持仓股数（股）</th>
+                <th class="right">持仓市值</th>
+                <th class="right">2026每股派息</th>
+                <th class="right">2026预估分红</th>
+                <th class="right">2027预计每股派息</th>
+                <th class="right">2027预计分红</th>
+                <th class="right">2027预估股息率</th>
+              </tr>
+            </thead>
+            <tbody id="portfolioEditorBody"></tbody>
+            <tfoot id="portfolioEditorFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
 
     <!-- Non-Price Discovery & Update Feed -->
     <section class="updates-panel" id="updatesPanel">
@@ -845,6 +1187,9 @@
               <th class="sortable right" data-sort="last_price">最新价(元)</th>
               <th class="sortable right" data-sort="price_change_pct">涨跌幅</th>
               <th class="sortable right" data-sort="ttm_yield">TTM股息率</th>
+              <th class="sortable right" data-sort="shares">持仓(股)</th>
+              <th class="sortable right" data-sort="est_div_2026">2026预估分红</th>
+              <th class="sortable right" data-sort="est_div_2027">2027预计分红</th>
               <th class="sortable right" data-sort="ttm_dps">近12月派息</th>
               <th class="sortable right" data-sort="three_year_total_dps">近3年累计派息</th>
               <th class="sortable right" data-sort="three_year_count">近3年派息次数</th>
@@ -935,7 +1280,8 @@
       <strong>数据口径与更新机制说明：</strong>
       1）<strong>实时行情（手动刷新）+ 双模式运行</strong>：本机服务模式下优先接入 <strong>同花顺金融数据 API（fuyao.aicubes.cn）</strong>，异常时自动降级至 <strong>东方财富 / 腾讯财经</strong>；托管于 <strong>GitHub Pages</strong> 时自动切换为浏览器直连 HTTPS 模式（优先东方财富 Push2，异常自动切换腾讯财经），无需暴露任何 API Key。打开页面时加载最新股价，后续可通过右上角「立即刷新股价」手动更新。未开盘时（盘前/集合竞价）自动以最近收盘价展示股价并计算股息率。<br />
       2）<strong>非股价发现更新引擎</strong>：支持对 11 只标的的分红方案进度、除权登记日与新增分红/回报规划/章程公告进行差量比对（本机模式持久化至本地状态文件，Pages 模式持久化至浏览器 <code>localStorage</code> 并定期吸收 GitHub Actions 同步的基线快照），一旦发现新派息方案、进度变更或新公告即高亮提醒并动态并入来源列表。<br />
-      3）<strong>分红口径</strong>：<strong>TTM 动态股息率</strong> = 近 365 天已实施除权除息的税前每股派息总额 ÷ 实时最新股价（未开盘时使用最近收盘价）；已对紫金矿业 2026 中期预披露(不少于3.8元)与实派 4.20 元、双汇发展 2026 中期不分配做去重校正。以上数据仅供参考，不构成投资建议。
+      3）<strong>分红口径</strong>：<strong>TTM 动态股息率</strong> = 近 365 天已实施除权除息的税前每股派息总额 ÷ 实时最新股价（未开盘时使用最近收盘价）；已对紫金矿业 2026 中期预披露(不少于3.8元)与实派 4.20 元、双汇发展 2026 中期不分配做去重校正。<br />
+      4）<strong>持仓与分红预估口径</strong>：持仓股数与自定义 2027 预计每股派息仅存储在当前浏览器 <code>localStorage</code>（隐私安全，不会上传到任何服务器或 GitHub）。<strong>2026 预估分红</strong> = 持仓股数 × 2026 除权年度已实派每股股息（若该股 2026 年尚未除权则按 TTM 回退）× 税率系数；<strong>2027 预计分红</strong> = 持仓股数 × 选定模型每股预测值（基线延续 / 近3年均值 / +5%，均不低于已知年度每股金额保底，如伊利股份 1.22 元/股，亦可手动覆盖）× 税率系数。以上数据与预测仅供参考，不构成投资建议。
     </div>
   </main>
 
@@ -961,6 +1307,16 @@
         onlyImplemented: false,
         updateFilter: "ALL",
         updatesExpanded: false,
+        topFilterMode: "ALL", // "ALL" | "HOLDINGS" | "CUSTOM"
+        topSelectedStocks: [],
+        topMultiSelect: false,
+        portfolioEditorOpen: false,
+        portfolio: {
+          shares: {},
+          custom2027Dps: {},
+          model2027: "baseline",
+          taxMode: "pretax"
+        },
         isFetchingQuotes: false,
         isScanningUpdates: false,
         runtimeMode: "pages",
@@ -968,6 +1324,10 @@
       };
 
       const LOCAL_STATE_KEY = "ashare_dividend_monitor_state_v1";
+      const PORTFOLIO_STORAGE_KEY = "dividuck_portfolio_v1";
+      const FLOOR_2027_DPS = {
+        "600887.SH": 1.22 // 伊利股份《未来三年(2025-2027年)股东回报规划》承诺每股≥1.22元
+      };
       const RECENT_WINDOW_DAYS = 60;
       const NOTICE_KEYWORDS = [
         "分红", "利润分配", "派息", "股息", "回报规划", "未来三年",
@@ -1761,6 +2121,88 @@
         return n.toFixed(0);
       }
 
+      function fmtMoney(v) {
+        const n = Number(v) || 0;
+        return "¥" + n.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function getTaxFactor() {
+        const mode = (state.portfolio && state.portfolio.taxMode) || "pretax";
+        if (mode === "tax10") return 0.9;
+        if (mode === "tax20") return 0.8;
+        return 1.0;
+      }
+
+      function getTaxLabel() {
+        const mode = (state.portfolio && state.portfolio.taxMode) || "pretax";
+        if (mode === "tax10") return "税后90%";
+        if (mode === "tax20") return "税后80%";
+        return "税前/免税";
+      }
+
+      function getModel2027Label() {
+        const m = (state.portfolio && state.portfolio.model2027) || "baseline";
+        if (m === "avg3y") return "近3年均值";
+        if (m === "growth5") return "稳健+5%";
+        return "基线延续";
+      }
+
+      function loadPortfolioState() {
+        const fallback = { shares: {}, custom2027Dps: {}, model2027: "baseline", taxMode: "pretax" };
+        try {
+          const raw = localStorage.getItem(PORTFOLIO_STORAGE_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          const shares = {};
+          if (parsed && parsed.shares && typeof parsed.shares === "object") {
+            Object.keys(parsed.shares).forEach((k) => {
+              const n = Math.max(0, Math.floor(Number(parsed.shares[k]) || 0));
+              if (n > 0) shares[k] = n;
+            });
+          }
+          const custom2027Dps = {};
+          if (parsed && parsed.custom2027Dps && typeof parsed.custom2027Dps === "object") {
+            Object.keys(parsed.custom2027Dps).forEach((k) => {
+              const n = Number(parsed.custom2027Dps[k]);
+              if (Number.isFinite(n) && n >= 0) custom2027Dps[k] = n;
+            });
+          }
+          const model2027 = ["baseline", "avg3y", "growth5"].includes(parsed.model2027) ? parsed.model2027 : "baseline";
+          const taxMode = ["pretax", "tax10", "tax20"].includes(parsed.taxMode) ? parsed.taxMode : "pretax";
+          return { shares, custom2027Dps, model2027, taxMode };
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function savePortfolioState() {
+        try {
+          localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify(state.portfolio));
+        } catch (e) {}
+      }
+
+      function getFilteredStocks(allItems) {
+        if (state.topFilterMode === "HOLDINGS") {
+          return allItems.filter((s) => s.shares > 0);
+        }
+        if (state.topFilterMode === "CUSTOM" && state.topSelectedStocks.length > 0) {
+          const selectedSet = new Set(state.topSelectedStocks);
+          return allItems.filter((s) => selectedSet.has(s.thscode));
+        }
+        return allItems;
+      }
+
+      function getScopeLabel(filteredItems, allItems) {
+        if (state.topFilterMode === "HOLDINGS") {
+          return `仅看持仓 (${filteredItems.length}/${allItems.length})`;
+        }
+        if (state.topFilterMode === "CUSTOM" && state.topSelectedStocks.length > 0) {
+          if (filteredItems.length === 1) return `${filteredItems[0].name} (${filteredItems[0].code})`;
+          return `已选 ${filteredItems.length}/${allItems.length} 只`;
+        }
+        return `全部 ${allItems.length} 只`;
+      }
+
       function escapeHtml(str) {
         return String(str ?? "")
           .replace(/&/g, "&amp;")
@@ -1780,6 +2222,11 @@
         const session = (state.quotes && state.quotes.market_session) || "";
         const divMap = (state.dividends && state.dividends.stocks) || {};
         const perUnread = (state.updates && state.updates.per_stock_unread) || {};
+        const taxFactor = getTaxFactor();
+        const model2027 = (state.portfolio && state.portfolio.model2027) || "baseline";
+        const sharesMap = (state.portfolio && state.portfolio.shares) || {};
+        const customMap = (state.portfolio && state.portfolio.custom2027Dps) || {};
+
         return state.quotes.stocks.map((q) => {
           const d = divMap[q.thscode] || {};
           const c = d.commitment || {};
@@ -1810,6 +2257,27 @@
 
           const ttmDps = Number(d.ttm_dps) || 0;
           const ttmYield = effectivePrice > 0 ? (ttmDps / effectivePrice) * 100 : 0;
+          const threeYearTotalDps = Number(d.three_year_total_dps) || 0;
+          const yearlyTotals = d.yearly_totals || { "2024": 0, "2025": 0, "2026": 0 };
+          const dps2026 = (Number(yearlyTotals["2026"]) > 0) ? Number(yearlyTotals["2026"]) : ttmDps;
+          const floor2027 = Number(FLOOR_2027_DPS[q.thscode]) || 0;
+
+          let defaultDps2027 = ttmDps || dps2026;
+          if (model2027 === "avg3y") {
+            defaultDps2027 = threeYearTotalDps / 3;
+          } else if (model2027 === "growth5") {
+            defaultDps2027 = (ttmDps || dps2026) * 1.05;
+          }
+          defaultDps2027 = round6(Math.max(defaultDps2027, floor2027));
+
+          const isCustom2027 = Object.prototype.hasOwnProperty.call(customMap, q.thscode);
+          const dps2027 = isCustom2027 ? round6(Number(customMap[q.thscode]) || 0) : defaultDps2027;
+          const shares = Math.max(0, Math.floor(Number(sharesMap[q.thscode]) || 0));
+          const holdingValue = shares * effectivePrice;
+          const estDiv2026 = shares * dps2026 * taxFactor;
+          const estDiv2027 = shares * dps2027 * taxFactor;
+          const yield2027 = effectivePrice > 0 ? ((dps2027 * taxFactor) / effectivePrice) * 100 : 0;
+
           return {
             ...q,
             price_change: dispChange,
@@ -1819,10 +2287,20 @@
             ttm_dps: ttmDps,
             ttm_yield: ttmYield,
             fy2025_dps: Number(d.fy2025_dps) || 0,
-            three_year_total_dps: Number(d.three_year_total_dps) || 0,
+            three_year_total_dps: threeYearTotalDps,
             three_year_count: Number(d.three_year_count) || 0,
             latest_ex_date: d.latest_ex_date || "--",
-            yearly_totals: d.yearly_totals || { "2024": 0, "2025": 0, "2026": 0 },
+            yearly_totals: yearlyTotals,
+            dps_2026: round6(dps2026),
+            floor_2027: floor2027,
+            default_dps_2027: defaultDps2027,
+            is_custom_2027: isCustom2027,
+            dps_2027: dps2027,
+            shares,
+            holding_value: holdingValue,
+            est_div_2026: estDiv2026,
+            est_div_2027: estDiv2027,
+            yield_2027: yield2027,
             events: d.events || [],
             commitment: c,
             ratio_commitment_pct: Number(c.ratio_commitment_pct) || 0,
@@ -1865,8 +2343,291 @@
         }
       }
 
+      function renderTopFilterBar(allItems) {
+        const heldCount = allItems.filter((x) => x.shares > 0).length;
+        const modePills = el("topFilterModePills");
+        if (modePills) {
+          modePills.innerHTML = `
+            <button type="button" class="filter-pill ${state.topFilterMode === "ALL" ? "active" : ""}" data-topmode="ALL">全部 (${allItems.length})</button>
+            <button type="button" class="filter-pill ${state.topFilterMode === "HOLDINGS" ? "active" : ""}" data-topmode="HOLDINGS">仅看持仓 (${heldCount})</button>
+          `;
+          modePills.querySelectorAll("button").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const mode = btn.getAttribute("data-topmode");
+              if (mode === "ALL") {
+                state.topFilterMode = "ALL";
+                state.topSelectedStocks = [];
+              } else {
+                state.topFilterMode = "HOLDINGS";
+              }
+              state.selectedStock = "ALL";
+              renderAll();
+            });
+          });
+        }
+
+        const multiBtn = el("btnTopMultiSelect");
+        if (multiBtn) {
+          multiBtn.classList.toggle("active", state.topMultiSelect);
+          multiBtn.textContent = state.topMultiSelect ? "多选中" : "多选";
+        }
+
+        const filtered = getFilteredStocks(allItems);
+        const statusEl = el("topFilterStatus");
+        if (statusEl) {
+          statusEl.textContent = `当前展示：${getScopeLabel(filtered, allItems)}（联动筛选全看板）`;
+        }
+
+        const pillsEl = el("topStockFilterPills");
+        if (pillsEl) {
+          const selectedSet = new Set(state.topSelectedStocks);
+          pillsEl.innerHTML = allItems.map((s) => {
+            const isActive = state.topFilterMode === "CUSTOM" && selectedSet.has(s.thscode);
+            return `<button type="button" class="filter-pill ${isActive ? "active" : ""}" data-topstock="${escapeHtml(s.thscode)}">${s.shares > 0 ? `<span class="stock-pill-dot" title="已录入持仓 ${s.shares} 股"></span>` : ""}${escapeHtml(s.name)} <span class="num" style="opacity:0.72;font-size:11px;">${escapeHtml(s.code)}</span></button>`;
+          }).join("");
+
+          pillsEl.querySelectorAll("button").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const ths = btn.getAttribute("data-topstock");
+              if (state.topMultiSelect) {
+                const cur = new Set(state.topFilterMode === "CUSTOM" ? state.topSelectedStocks : []);
+                if (cur.has(ths)) cur.delete(ths);
+                else cur.add(ths);
+                state.topSelectedStocks = Array.from(cur);
+                state.topFilterMode = state.topSelectedStocks.length > 0 ? "CUSTOM" : "ALL";
+              } else if (state.topFilterMode === "CUSTOM" && state.topSelectedStocks.length === 1 && state.topSelectedStocks[0] === ths) {
+                state.topFilterMode = "ALL";
+                state.topSelectedStocks = [];
+              } else {
+                state.topFilterMode = "CUSTOM";
+                state.topSelectedStocks = [ths];
+              }
+              state.selectedStock = "ALL";
+              renderAll();
+            });
+          });
+        }
+      }
+
+      function renderPortfolioSummary(filteredItems, allItems) {
+        const totalValue = filteredItems.reduce((a, x) => a + x.holding_value, 0);
+        const totalDiv26 = filteredItems.reduce((a, x) => a + x.est_div_2026, 0);
+        const totalDiv27 = filteredItems.reduce((a, x) => a + x.est_div_2027, 0);
+        const heldInScope = filteredItems.filter((x) => x.shares > 0).length;
+        const yield26 = totalValue > 0 ? (totalDiv26 / totalValue) * 100 : 0;
+        const yield27 = totalValue > 0 ? (totalDiv27 / totalValue) * 100 : 0;
+        const diff27 = totalDiv27 - totalDiv26;
+        const diffPct = totalDiv26 > 0 ? (diff27 / totalDiv26) * 100 : 0;
+        const diffSign = diff27 > 0 ? "+" : "";
+        const taxLbl = getTaxLabel();
+        const modelLbl = getModel2027Label();
+
+        const scopeBadge = el("portfolioScopeBadge");
+        if (scopeBadge) scopeBadge.textContent = getScopeLabel(filteredItems, allItems);
+
+        const modelSel = el("model2027Select");
+        if (modelSel && modelSel.value !== state.portfolio.model2027) modelSel.value = state.portfolio.model2027;
+        const taxSel = el("taxModeSelect");
+        if (taxSel && taxSel.value !== state.portfolio.taxMode) taxSel.value = state.portfolio.taxMode;
+
+        el("portfolioSummaryGrid").innerHTML = `
+          <div class="portfolio-metric">
+            <div class="pm-label"><span>当前范围持仓市值</span><span class="num">${heldInScope}/${filteredItems.length} 只已持仓</span></div>
+            <div class="pm-val num">${fmtMoney(totalValue)}</div>
+            <div class="pm-sub">${heldInScope > 0 ? "可在下方卡片或「批量编辑持仓」中调整股数" : "尚未录入持仓，可在卡片内或批量编辑中输入股数"}</div>
+          </div>
+          <div class="portfolio-metric highlight">
+            <div class="pm-label"><span>2026 预估分红金额</span><span>${escapeHtml(taxLbl)}</span></div>
+            <div class="pm-val num">${fmtMoney(totalDiv26)}</div>
+            <div class="pm-sub">组合股息率 <strong class="num">${yield26.toFixed(2)}%</strong> · 月均 <span class="num">${fmtMoney(totalDiv26 / 12)}</span></div>
+          </div>
+          <div class="portfolio-metric highlight">
+            <div class="pm-label"><span>2027 预计分红金额</span><span>${escapeHtml(modelLbl)} · ${escapeHtml(taxLbl)}</span></div>
+            <div class="pm-val num">${fmtMoney(totalDiv27)}</div>
+            <div class="pm-sub">预计股息率 <strong class="num">${yield27.toFixed(2)}%</strong> · 月均 <span class="num">${fmtMoney(totalDiv27 / 12)}</span></div>
+          </div>
+          <div class="portfolio-metric">
+            <div class="pm-label"><span>2027 较 2026 预估变化</span><span class="num">年度对比</span></div>
+            <div class="pm-val num ${diff27 > 0 ? "is-up" : (diff27 < 0 ? "is-down" : "is-flat")}">${diffSign}${fmtMoney(diff27)}</div>
+            <div class="pm-sub">${totalDiv26 > 0 ? `变动幅度 <strong class="num">${diffSign}${diffPct.toFixed(2)}%</strong>` : "录入持仓后自动测算年度差额"}</div>
+          </div>
+        `;
+      }
+
+      function renderPortfolioEditorFooter(filteredItems) {
+        const foot = el("portfolioEditorFoot");
+        if (!foot) return;
+        const totalShares = filteredItems.reduce((a, x) => a + x.shares, 0);
+        const totalValue = filteredItems.reduce((a, x) => a + x.holding_value, 0);
+        const totalDiv26 = filteredItems.reduce((a, x) => a + x.est_div_2026, 0);
+        const totalDiv27 = filteredItems.reduce((a, x) => a + x.est_div_2027, 0);
+        const yield27 = totalValue > 0 ? (totalDiv27 / totalValue) * 100 : 0;
+        foot.innerHTML = `
+          <tr>
+            <td>当前筛选合计（${filteredItems.length} 只）</td>
+            <td class="right num">--</td>
+            <td class="right num">${totalShares.toLocaleString("zh-CN")} 股</td>
+            <td class="right num">${fmtMoney(totalValue)}</td>
+            <td class="right num">--</td>
+            <td class="right num">${fmtMoney(totalDiv26)}</td>
+            <td class="right num">--</td>
+            <td class="right num">${fmtMoney(totalDiv27)}</td>
+            <td class="right num">${yield27.toFixed(2)}%</td>
+          </tr>
+        `;
+      }
+
+      function renderPortfolioEditor(filteredItems) {
+        const wrap = el("portfolioEditorWrap");
+        const toggleBtn = el("btnTogglePortfolioEditor");
+        if (toggleBtn) {
+          toggleBtn.classList.toggle("active", state.portfolioEditorOpen);
+          toggleBtn.textContent = state.portfolioEditorOpen ? "收起批量编辑" : "批量编辑持仓";
+        }
+        if (!wrap) return;
+        wrap.style.display = state.portfolioEditorOpen ? "block" : "none";
+        if (!state.portfolioEditorOpen) return;
+
+        const body = el("portfolioEditorBody");
+        if (!filteredItems.length) {
+          body.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#64748b;padding:20px;">当前筛选条件下暂无标的</td></tr>`;
+          renderPortfolioEditorFooter(filteredItems);
+          return;
+        }
+
+        body.innerHTML = filteredItems.map((s) => `
+          <tr data-editor-row="${escapeHtml(s.thscode)}">
+            <td><strong>${escapeHtml(s.name)}</strong> <span class="num" style="font-size:11.5px;color:#64748b;">${escapeHtml(s.thscode)}</span></td>
+            <td class="right num">¥${fmtNum(s.effective_price > 0 ? s.effective_price : null, 2)}</td>
+            <td class="right">
+              <input type="number" min="0" step="100" inputmode="numeric" class="shares-input" data-editor-shares="${escapeHtml(s.thscode)}" value="${s.shares > 0 ? s.shares : ""}" placeholder="0" aria-label="${escapeHtml(s.name)} 持仓股数" />
+            </td>
+            <td class="right num" data-row-val="${escapeHtml(s.thscode)}">${fmtMoney(s.holding_value)}</td>
+            <td class="right num">${fmtDps(s.dps_2026)} 元</td>
+            <td class="right num" style="font-weight:700;color:var(--navy);" data-row-div26="${escapeHtml(s.thscode)}">${fmtMoney(s.est_div_2026)}</td>
+            <td class="right">
+              <div style="display:inline-flex;align-items:center;gap:4px;">
+                <input type="number" min="0" step="0.01" inputmode="decimal" class="dps2027-input" data-editor-dps27="${escapeHtml(s.thscode)}" value="${s.is_custom_2027 ? s.dps_2027 : ""}" placeholder="${fmtDps(s.default_dps_2027)}" aria-label="${escapeHtml(s.name)} 2027预计每股派息" />
+                ${s.is_custom_2027 ? `<button type="button" class="reset-dps-btn" data-reset-dps27="${escapeHtml(s.thscode)}" title="恢复模型默认">重置</button>` : ""}
+              </div>
+              ${s.floor_2027 > 0 ? `<div class="note-text">承诺保底≥${s.floor_2027.toFixed(2)}</div>` : ""}
+            </td>
+            <td class="right num" style="font-weight:700;color:#1d4ed8;" data-row-div27="${escapeHtml(s.thscode)}">${fmtMoney(s.est_div_2027)}</td>
+            <td class="right num" data-row-y27="${escapeHtml(s.thscode)}">${s.yield_2027.toFixed(2)}%</td>
+          </tr>
+        `).join("");
+
+        body.querySelectorAll("[data-editor-shares]").forEach((inp) => {
+          inp.addEventListener("input", () => onShareInputChange(inp.getAttribute("data-editor-shares"), inp.value, inp));
+        });
+        body.querySelectorAll("[data-editor-dps27]").forEach((inp) => {
+          inp.addEventListener("input", () => onCustom2027InputChange(inp.getAttribute("data-editor-dps27"), inp.value, inp));
+        });
+        body.querySelectorAll("[data-reset-dps27]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const ths = btn.getAttribute("data-reset-dps27");
+            delete state.portfolio.custom2027Dps[ths];
+            savePortfolioState();
+            renderAll();
+          });
+        });
+
+        renderPortfolioEditorFooter(filteredItems);
+      }
+
+      function renderPortfolioPanel(filteredItems, allItems) {
+        renderPortfolioSummary(filteredItems, allItems);
+        renderPortfolioEditor(filteredItems);
+      }
+
+      function syncLivePortfolioDom(changedThscode, sourceEl) {
+        const allItems = getEnrichedStocks();
+        const filteredItems = getFilteredStocks(allItems);
+        const item = allItems.find((x) => x.thscode === changedThscode);
+
+        // Update top filter counts & pill dots without disturbing input focus
+        const heldCount = allItems.filter((x) => x.shares > 0).length;
+        const holdModeBtn = document.querySelector('#topFilterModePills [data-topmode="HOLDINGS"]');
+        if (holdModeBtn) holdModeBtn.textContent = `仅看持仓 (${heldCount})`;
+        const topStockBtn = document.querySelector(`#topStockFilterPills [data-topstock="${changedThscode}"]`);
+        if (topStockBtn && item) {
+          const existingDot = topStockBtn.querySelector(".stock-pill-dot");
+          if (item.shares > 0 && !existingDot) {
+            const dot = document.createElement("span");
+            dot.className = "stock-pill-dot";
+            dot.title = `已录入持仓 ${item.shares} 股`;
+            topStockBtn.insertBefore(dot, topStockBtn.firstChild);
+          } else if (item.shares <= 0 && existingDot) {
+            existingDot.remove();
+          } else if (item.shares > 0 && existingDot) {
+            existingDot.title = `已录入持仓 ${item.shares} 股`;
+          }
+        }
+
+        // Update portfolio summary strip & editor footer
+        renderPortfolioSummary(filteredItems, allItems);
+        if (state.portfolioEditorOpen) renderPortfolioEditorFooter(filteredItems);
+
+        // Patch matching card outputs (and sibling input if not active source)
+        if (item) {
+          const cardVal = document.querySelector(`[data-card-val="${changedThscode}"]`);
+          const cardDiv26 = document.querySelector(`[data-card-div26="${changedThscode}"]`);
+          const cardDiv27 = document.querySelector(`[data-card-div27="${changedThscode}"]`);
+          if (cardVal) cardVal.textContent = item.shares > 0 ? fmtMoney(item.holding_value) : "--";
+          if (cardDiv26) cardDiv26.textContent = item.shares > 0 ? fmtMoney(item.est_div_2026) : "--";
+          if (cardDiv27) cardDiv27.textContent = item.shares > 0 ? fmtMoney(item.est_div_2027) : "--";
+
+          const cardInp = document.querySelector(`[data-card-shares="${changedThscode}"]`);
+          if (cardInp && cardInp !== sourceEl) cardInp.value = item.shares > 0 ? String(item.shares) : "";
+
+          const rowVal = document.querySelector(`[data-row-val="${changedThscode}"]`);
+          const rowDiv26 = document.querySelector(`[data-row-div26="${changedThscode}"]`);
+          const rowDiv27 = document.querySelector(`[data-row-div27="${changedThscode}"]`);
+          const rowY27 = document.querySelector(`[data-row-y27="${changedThscode}"]`);
+          if (rowVal) rowVal.textContent = fmtMoney(item.holding_value);
+          if (rowDiv26) rowDiv26.textContent = fmtMoney(item.est_div_2026);
+          if (rowDiv27) rowDiv27.textContent = fmtMoney(item.est_div_2027);
+          if (rowY27) rowY27.textContent = `${item.yield_2027.toFixed(2)}%`;
+
+          const edInp = document.querySelector(`[data-editor-shares="${changedThscode}"]`);
+          if (edInp && edInp !== sourceEl) edInp.value = item.shares > 0 ? String(item.shares) : "";
+        }
+
+        if (state.viewMode === "table") renderOverviewTable(filteredItems);
+      }
+
+      function onShareInputChange(thscode, rawVal, sourceEl) {
+        const cleaned = String(rawVal ?? "").trim();
+        const n = cleaned === "" ? 0 : Math.max(0, Math.floor(Number(cleaned) || 0));
+        if (n > 0) state.portfolio.shares[thscode] = n;
+        else delete state.portfolio.shares[thscode];
+        savePortfolioState();
+        syncLivePortfolioDom(thscode, sourceEl);
+      }
+
+      function onCustom2027InputChange(thscode, rawVal, sourceEl) {
+        const cleaned = String(rawVal ?? "").trim();
+        if (cleaned === "") {
+          delete state.portfolio.custom2027Dps[thscode];
+        } else {
+          const n = Number(cleaned);
+          if (Number.isFinite(n) && n >= 0) {
+            state.portfolio.custom2027Dps[thscode] = n;
+          }
+        }
+        savePortfolioState();
+        syncLivePortfolioDom(thscode, sourceEl);
+      }
+
       function renderKpis(items) {
-        if (!items.length) return;
+        if (!items.length) {
+          el("kpiGrid").innerHTML = `
+            <div class="kpi-card" style="grid-column:1 / -1;text-align:center;color:#64748b;padding:20px;">
+              ${state.topFilterMode === "HOLDINGS" ? "当前尚未录入任何持仓股数。请在「批量编辑持仓」中输入股数，或点击顶部「全部」恢复展示。" : "当前筛选条件下暂无标的。"}
+            </div>
+          `;
+          return;
+        }
         const n = items.length;
         const avgYield = items.reduce((acc, x) => acc + x.ttm_yield, 0) / n;
         const topYield = [...items].sort((a, b) => b.ttm_yield - a.ttm_yield)[0];
@@ -1909,9 +2670,14 @@
         `;
       }
 
-      function renderUpdatesPanel() {
+      function renderUpdatesPanel(filteredItems) {
         const up = state.updates;
         if (!up) return;
+
+        const allItems = getEnrichedStocks();
+        const scopedItems = filteredItems || getFilteredStocks(allItems);
+        const allowedThs = new Set(scopedItems.map((x) => x.thscode));
+        const isScoped = state.topFilterMode !== "ALL" && allItems.length > 0;
 
         const unread = Number(up.unread_count || 0);
         const hPill = el("headerUnreadPill");
@@ -1931,10 +2697,13 @@
         }
 
         el("updateScanSummary").textContent =
-          `已扫描 ${up.stocks_scanned || 11} 只 · 实时新发现 ${up.live_diff_count || 0} 条 · 近60日动态 ${up.recent_count || 0} 条 · 上次巡检 ${(up.checked_at || "--").slice(11)}`;
+          `已扫描 ${up.stocks_scanned || allItems.length} 只${isScoped ? `（当前筛选 ${scopedItems.length} 只）` : ""} · 实时新发现 ${up.live_diff_count || 0} 条 · 近60日动态 ${up.recent_count || 0} 条 · 上次巡检 ${(up.checked_at || "--").slice(11)}`;
         el("updateCutoffNote").textContent = `近60日窗口起算日: ${up.recent_cutoff || "--"}`;
 
         let rows = up.items || [];
+        if (isScoped) {
+          rows = rows.filter((x) => allowedThs.has(x.thscode));
+        }
         if (state.updateFilter === "UNREAD") {
           rows = rows.filter((x) => x.discovery_type === "live_diff" && !x.read);
         } else if (state.updateFilter === "DIVIDEND") {
@@ -2019,6 +2788,10 @@
 
       function renderCards(items) {
         const container = el("overviewCards");
+        if (!items.length) {
+          container.innerHTML = `<div class="empty-filter-box">${state.topFilterMode === "HOLDINGS" ? "尚未录入持仓股数。点击上方「批量编辑持仓」或在顶部切换回「全部」即可输入股数并查看预估分红。" : "当前筛选条件下暂无标的。"}</div>`;
+          return;
+        }
         container.innerHTML = items.map((s) => {
           const hasChg = s.price_change !== null && s.price_change !== undefined;
           const dir = getDirectionClass(hasChg ? Number(s.price_change) : 0);
@@ -2094,6 +2867,31 @@
                 ${buildMiniBarsHtml(s.yearly_totals)}
               </div>
 
+              <div class="holding-box">
+                <div class="holding-input-row">
+                  <span style="font-weight:700;color:#14532d;">持仓股数</span>
+                  <div class="holding-input-group">
+                    <input type="number" min="0" step="100" inputmode="numeric" class="shares-input" data-card-shares="${escapeHtml(s.thscode)}" value="${s.shares > 0 ? s.shares : ""}" placeholder="输入股数" aria-label="${escapeHtml(s.name)} 持仓股数" />
+                    <button type="button" class="quick-step-btn" data-add-shares="${escapeHtml(s.thscode)}" data-delta="100">+100</button>
+                    <button type="button" class="quick-step-btn" data-add-shares="${escapeHtml(s.thscode)}" data-delta="1000">+1千</button>
+                  </div>
+                </div>
+                <div class="holding-metrics-row">
+                  <div class="holding-metric">
+                    <span class="hk">持仓市值</span>
+                    <span class="hv num" data-card-val="${escapeHtml(s.thscode)}">${s.shares > 0 ? fmtMoney(s.holding_value) : "--"}</span>
+                  </div>
+                  <div class="holding-metric">
+                    <span class="hk">2026预估(${fmtDps(s.dps_2026)}/股)</span>
+                    <span class="hv num" data-card-div26="${escapeHtml(s.thscode)}">${s.shares > 0 ? fmtMoney(s.est_div_2026) : "--"}</span>
+                  </div>
+                  <div class="holding-metric">
+                    <span class="hk">2027预计(${fmtDps(s.dps_2027)}/股)</span>
+                    <span class="hv num" style="color:#1d4ed8;" data-card-div27="${escapeHtml(s.thscode)}">${s.shares > 0 ? fmtMoney(s.est_div_2027) : "--"}</span>
+                  </div>
+                </div>
+              </div>
+
               <div class="commit-box">
                 <div class="commit-row">
                   <span class="ck">承诺分红率</span>
@@ -2116,6 +2914,24 @@
             </article>
           `;
         }).join("");
+
+        container.querySelectorAll("[data-card-shares]").forEach((inp) => {
+          inp.addEventListener("input", () => onShareInputChange(inp.getAttribute("data-card-shares"), inp.value, inp));
+        });
+
+        container.querySelectorAll("[data-add-shares]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const ths = btn.getAttribute("data-add-shares");
+            const delta = Number(btn.getAttribute("data-delta")) || 0;
+            const cur = Math.max(0, Math.floor(Number(state.portfolio.shares[ths]) || 0));
+            const next = cur + delta;
+            state.portfolio.shares[ths] = next;
+            savePortfolioState();
+            const cardInp = container.querySelector(`[data-card-shares="${ths}"]`);
+            if (cardInp) cardInp.value = String(next);
+            syncLivePortfolioDom(ths, cardInp);
+          });
+        });
 
         container.querySelectorAll("[data-focus-stock]").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -2148,6 +2964,9 @@
               <td class="right num ${dir.text}" style="font-weight:700;">${fmtNum(s.effective_price > 0 ? s.effective_price : null, 2)}${s.is_last_close_ref ? `<span style="font-size:10px;color:#64748b;margin-left:3px;">收盘</span>` : ""}</td>
               <td class="right num ${dir.text}" style="font-weight:600;">${hasPct ? `${dir.sign}${fmtNum(s.price_change_pct, 2)}%` : "--"}</td>
               <td class="right num" style="font-weight:700;color:var(--navy);">${s.ttm_yield.toFixed(2)}%</td>
+              <td class="right num">${s.shares > 0 ? s.shares.toLocaleString("zh-CN") : "--"}</td>
+              <td class="right num" style="font-weight:600;color:var(--navy);">${s.shares > 0 ? fmtMoney(s.est_div_2026) : "--"}</td>
+              <td class="right num" style="font-weight:600;color:#1d4ed8;">${s.shares > 0 ? fmtMoney(s.est_div_2027) : "--"}</td>
               <td class="right num">${fmtDps(s.ttm_dps)}</td>
               <td class="right num" style="font-weight:600;">${fmtDps(s.three_year_total_dps)}</td>
               <td class="right num">${s.three_year_count} 次</td>
@@ -2159,8 +2978,8 @@
         }).join("");
       }
 
-      function renderStockFilterPills() {
-        const items = getEnrichedStocks();
+      function renderStockFilterPills(filteredItems) {
+        const items = filteredItems || getFilteredStocks(getEnrichedStocks());
         const opts = [{ thscode: "ALL", label: `全部 ${items.length} 只` }, ...items.map((x) => ({ thscode: x.thscode, label: `${x.name} (${x.code})` }))];
         el("stockFilterPills").innerHTML = opts.map((o) => `
           <button type="button" class="filter-pill ${state.selectedStock === o.thscode ? "active" : ""}" data-stock="${escapeHtml(o.thscode)}">${escapeHtml(o.label)}</button>
@@ -2175,8 +2994,8 @@
         });
       }
 
-      function renderDividendsTable() {
-        const items = getEnrichedStocks();
+      function renderDividendsTable(filteredItems) {
+        const items = filteredItems || getFilteredStocks(getEnrichedStocks());
         const priceByThs = {};
         items.forEach((s) => { priceByThs[s.thscode] = Number(s.effective_price) || 0; });
 
@@ -2232,9 +3051,13 @@
         }).join("");
       }
 
-      function renderCommitmentsTable() {
-        const items = getEnrichedStocks();
+      function renderCommitmentsTable(filteredItems) {
+        const items = filteredItems || getFilteredStocks(getEnrichedStocks());
         const dynMap = (state.updates && state.updates.dynamic_notices_by_stock) || {};
+        if (!items.length) {
+          el("commitmentsTableBody").innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:24px;">当前筛选条件下暂无标的</td></tr>`;
+          return;
+        }
 
         el("commitmentsTableBody").innerHTML = items.map((s) => {
           const c = s.commitment || {};
@@ -2298,22 +3121,28 @@
       }
 
       function renderAll() {
-        const items = getEnrichedStocks();
+        const allItems = getEnrichedStocks();
+        const filteredItems = getFilteredStocks(allItems);
+        if (state.selectedStock !== "ALL" && !filteredItems.some((x) => x.thscode === state.selectedStock)) {
+          state.selectedStock = "ALL";
+        }
         renderStatusBar();
-        renderKpis(items);
-        renderUpdatesPanel();
+        renderTopFilterBar(allItems);
+        renderKpis(filteredItems);
+        renderPortfolioPanel(filteredItems, allItems);
+        renderUpdatesPanel(filteredItems);
         if (state.viewMode === "cards") {
           el("overviewCards").style.display = "grid";
           el("overviewTablePanel").style.display = "none";
-          renderCards(items);
+          renderCards(filteredItems);
         } else {
           el("overviewCards").style.display = "none";
           el("overviewTablePanel").style.display = "block";
-          renderOverviewTable(items);
+          renderOverviewTable(filteredItems);
         }
-        renderStockFilterPills();
-        renderDividendsTable();
-        renderCommitmentsTable();
+        renderStockFilterPills(filteredItems);
+        renderDividendsTable(filteredItems);
+        renderCommitmentsTable(filteredItems);
       }
 
       async function fetchQuotes(manual = false) {
@@ -2346,11 +3175,14 @@
               }
             }
             renderStatusBar();
-            const items = getEnrichedStocks();
-            renderKpis(items);
-            if (state.viewMode === "cards") renderCards(items);
-            else renderOverviewTable(items);
-            renderDividendsTable();
+            const allItems = getEnrichedStocks();
+            const filteredItems = getFilteredStocks(allItems);
+            renderTopFilterBar(allItems);
+            renderKpis(filteredItems);
+            renderPortfolioPanel(filteredItems, allItems);
+            if (state.viewMode === "cards") renderCards(filteredItems);
+            else renderOverviewTable(filteredItems);
+            renderDividendsTable(filteredItems);
             if (manual) showToast(`已刷新 ${(data.stocks || []).length} 只标的最新股价`);
           } else if (manual) {
             showToast("刷新股价失败，请稍后重试");
@@ -2515,8 +3347,45 @@
           const key = th.getAttribute("data-sort");
           if (state.sortKey === key) state.sortAsc = !state.sortAsc;
           else { state.sortKey = key; state.sortAsc = false; }
-          renderOverviewTable(getEnrichedStocks());
+          renderOverviewTable(getFilteredStocks(getEnrichedStocks()));
         });
+      });
+
+      el("btnTopMultiSelect").addEventListener("click", () => {
+        state.topMultiSelect = !state.topMultiSelect;
+        renderTopFilterBar(getEnrichedStocks());
+      });
+
+      el("model2027Select").addEventListener("change", (ev) => {
+        state.portfolio.model2027 = ev.target.value;
+        savePortfolioState();
+        renderAll();
+      });
+
+      el("taxModeSelect").addEventListener("change", (ev) => {
+        state.portfolio.taxMode = ev.target.value;
+        savePortfolioState();
+        renderAll();
+      });
+
+      el("btnTogglePortfolioEditor").addEventListener("click", () => {
+        state.portfolioEditorOpen = !state.portfolioEditorOpen;
+        const allItems = getEnrichedStocks();
+        renderPortfolioEditor(getFilteredStocks(allItems));
+      });
+
+      el("btnClearHoldings").addEventListener("click", () => {
+        const hasAny = Object.keys(state.portfolio.shares || {}).length > 0 || Object.keys(state.portfolio.custom2027Dps || {}).length > 0;
+        if (!hasAny) {
+          showToast("当前暂无已录入的持仓数据");
+          return;
+        }
+        state.portfolio.shares = {};
+        state.portfolio.custom2027Dps = {};
+        savePortfolioState();
+        if (state.topFilterMode === "HOLDINGS") state.topFilterMode = "ALL";
+        renderAll();
+        showToast("已清空全部持仓股数与自定义预测值");
       });
 
       el("yearFilter").addEventListener("change", (ev) => {
@@ -2548,6 +3417,7 @@
       el("btnScanUpdatesInline").addEventListener("click", () => scanNonPriceUpdates(true));
       el("btnAckAll").addEventListener("click", () => acknowledgeAllUpdates());
 
+      state.portfolio = loadPortfolioState();
       bootstrap();
     })();
   </script>
