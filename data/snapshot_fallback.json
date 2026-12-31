@@ -10,9 +10,9 @@
       "detail": "未配置 API Key",
       "next_retry_in_sec": 0
     },
-    "fetched_at": "2026-12-31 23:26:10",
-    "fetched_ts_ms": 1798730770770,
-    "market_session": "已收盘",
+    "fetched_at": "2027-01-01 04:03:06",
+    "fetched_ts_ms": 1798747386365,
+    "market_session": "盘前",
     "refresh_interval_sec": 30,
     "stocks": [
       {
@@ -33,7 +33,7 @@
         "pe_ttm": 8.58,
         "pb_mrq": 0.81,
         "market_cap": 3265897544608.0,
-        "price_is_last_close": false
+        "price_is_last_close": true
       },
       {
         "thscode": "600600.SH",
@@ -53,7 +53,7 @@
         "pe_ttm": 11.85,
         "pb_mrq": 2.46,
         "market_cap": 79900908237.0,
-        "price_is_last_close": false
+        "price_is_last_close": true
       },
       {
         "thscode": "601899.SH",
@@ -73,7 +73,7 @@
         "pe_ttm": 9.38,
         "pb_mrq": 3.45,
         "market_cap": 719416342419.0,
-        "price_is_last_close": false
+        "price_is_last_close": true
       },
       {
         "thscode": "600452.SH",
@@ -93,7 +93,7 @@
         "pe_ttm": 25.94,
         "pb_mrq": 1.97,
         "market_cap": 11447235322.0,
-        "price_is_last_close": false
+        "price_is_last_close": true
       },
       {
         "thscode": "600938.SH",
@@ -113,7 +113,7 @@
         "pe_ttm": 9.51,
         "pb_mrq": 1.79,
         "market_cap": 1510501937612.0,
-        "price_is_last_close": false
+        "price_is_last_close": true
       },
       {
         "thscode": "000895.SZ",
@@ -133,7 +133,7 @@
         "pe_ttm": 19.45,
         "pb_mrq": 4.25,
         "market_cap": 94446664666.0,
-        "price_is_last_close": false
+        "price_is_last_close": true
       },
       {
         "thscode": "000933.SZ",
@@ -153,7 +153,7 @@
         "pe_ttm": 4.76,
         "pb_mrq": 1.57,
         "market_cap": 47543952995.0,
-        "price_is_last_close": false
+        "price_is_last_close": true
       },
       {
         "thscode": "600887.SH",
@@ -173,7 +173,7 @@
         "pe_ttm": 18.69,
         "pb_mrq": 4.05,
         "market_cap": 219426761538.0,
-        "price_is_last_close": false
+        "price_is_last_close": true
       },
       {
         "thscode": "601318.SH",
@@ -193,7 +193,7 @@
         "pe_ttm": 7.96,
         "pb_mrq": 0.98,
         "market_cap": 1025978995437.0,
-        "price_is_last_close": false
+        "price_is_last_close": true
       },
       {
         "thscode": "001286.SZ",
@@ -213,7 +213,7 @@
         "pe_ttm": 14.42,
         "pb_mrq": 1.4,
         "market_cap": 38287500000.0,
-        "price_is_last_close": false
+        "price_is_last_close": true
       },
       {
         "thscode": "600916.SH",
@@ -233,16 +233,16 @@
         "pe_ttm": 26.05,
         "pb_mrq": 1.65,
         "market_cap": 11642400000.0,
-        "price_is_last_close": false
+        "price_is_last_close": true
       }
     ]
   },
   "dividends": {
     "ok": true,
-    "window_from": "2023-12-31",
-    "window_to": "2026-12-31",
-    "ttm_from": "2025-12-31",
-    "fetched_at": "2026-12-31 23:26:10",
+    "window_from": "2024-01-01",
+    "window_to": "2027-01-01",
+    "ttm_from": "2026-01-01",
+    "fetched_at": "2027-01-01 04:03:06",
     "dividend_source": "东方财富分红数据库 (RPT_SHAREBONUS_DET) + 交易所官方公告",
     "stocks": {
       "601398.SH": {
@@ -3447,8 +3447,8 @@
   },
   "updates": {
     "ok": true,
-    "checked_at": "2026-12-31 23:26:29",
-    "recent_cutoff": "2026-11-01",
+    "checked_at": "2027-01-01 04:03:13",
+    "recent_cutoff": "2026-11-02",
     "next_auto_check_sec": 300,
     "stocks_scanned": 11,
     "unread_count": 0,
@@ -3479,7 +3479,7 @@
         "code": "000895",
         "name": "双汇发展",
         "date": "2026-12-19",
-        "detected_at": "2026-12-31 23:26:29",
+        "detected_at": "2027-01-01 04:03:13",
         "title": "双汇发展:公司章程(2026年12月)",
         "summary": "近60日相关公告（东方财富官方公告）",
         "url": "https://data.eastmoney.com/notices/detail/000895/AN202612181832880180.html",
@@ -3495,7 +3495,7 @@
         "code": "600887",
         "name": "伊利股份",
         "date": "2026-12-16",
-        "detected_at": "2026-12-31 23:26:29",
+        "detected_at": "2027-01-01 04:03:13",
         "title": "2026-09-30 利润分配实施：10派4.20元(含税,扣税后3.78元)",
         "summary": "股权登记日 2026-12-15 · 除权除息日 2026-12-16 · 每股派 0.42 元",
         "url": "",
@@ -3511,7 +3511,7 @@
         "code": "600887",
         "name": "伊利股份",
         "date": "2026-12-10",
-        "detected_at": "2026-12-31 23:26:29",
+        "detected_at": "2027-01-01 04:03:13",
         "title": "伊利股份:华泰联合证券有限责任公司关于内蒙古伊利实业集团股份有限公司差异化分红事项的核查意见",
         "summary": "近60日相关公告（东方财富官方公告）",
         "url": "https://data.eastmoney.com/notices/detail/600887/AN202612091832528753.html",
@@ -3527,7 +3527,7 @@
         "code": "600887",
         "name": "伊利股份",
         "date": "2026-12-10",
-        "detected_at": "2026-12-31 23:26:29",
+        "detected_at": "2027-01-01 04:03:13",
         "title": "伊利股份:内蒙古伊利实业集团股份有限公司关于调整2026年中期利润分配现金分红总额的公告",
         "summary": "近60日相关公告（东方财富官方公告）",
         "url": "https://data.eastmoney.com/notices/detail/600887/AN202612091832528751.html",
@@ -3543,7 +3543,7 @@
         "code": "000895",
         "name": "双汇发展",
         "date": "2026-12-01",
-        "detected_at": "2026-12-31 23:26:29",
+        "detected_at": "2027-01-01 04:03:13",
         "title": "双汇发展:《公司章程》修订对照表(2026年11月)",
         "summary": "近60日相关公告（东方财富官方公告）",
         "url": "https://data.eastmoney.com/notices/detail/000895/AN202611301832211821.html",
@@ -3559,7 +3559,7 @@
         "code": "000895",
         "name": "双汇发展",
         "date": "2026-12-01",
-        "detected_at": "2026-12-31 23:26:29",
+        "detected_at": "2027-01-01 04:03:13",
         "title": "双汇发展:公司章程(2026年11月)",
         "summary": "近60日相关公告（东方财富官方公告）",
         "url": "https://data.eastmoney.com/notices/detail/000895/AN202611301832211817.html",
@@ -3575,7 +3575,7 @@
         "code": "601899",
         "name": "紫金矿业",
         "date": "2026-11-14",
-        "detected_at": "2026-12-31 23:26:29",
+        "detected_at": "2027-01-01 04:03:13",
         "title": "紫金矿业:紫金矿业集团股份有限公司章程(2026年11月12日)",
         "summary": "近60日相关公告（东方财富官方公告）",
         "url": "https://data.eastmoney.com/notices/detail/601899/AN202611131831699504.html",
@@ -3591,7 +3591,7 @@
         "code": "601899",
         "name": "紫金矿业",
         "date": "2026-11-14",
-        "detected_at": "2026-12-31 23:26:29",
+        "detected_at": "2027-01-01 04:03:13",
         "title": "紫金矿业:紫金矿业集团股份有限公司关于2023年股票期权激励计划第二个行权期行权条件成就的公告",
         "summary": "近60日相关公告（东方财富官方公告）",
         "url": "https://data.eastmoney.com/notices/detail/601899/AN202611131831699498.html",
@@ -3607,7 +3607,7 @@
         "code": "601899",
         "name": "紫金矿业",
         "date": "2026-11-14",
-        "detected_at": "2026-12-31 23:26:29",
+        "detected_at": "2027-01-01 04:03:13",
         "title": "紫金矿业:紫金矿业集团股份有限公司关于变更注册资本并修订《公司章程》的公告",
         "summary": "近60日相关公告（东方财富官方公告）",
         "url": "https://data.eastmoney.com/notices/detail/601899/AN202611131831699499.html",
@@ -3623,7 +3623,7 @@
         "code": "000933",
         "name": "神火股份",
         "date": "2026-11-11",
-        "detected_at": "2026-12-31 23:26:29",
+        "detected_at": "2027-01-01 04:03:13",
         "title": "神火股份:河南神火煤电股份有限公司关于2026年限制性股票激励计划首次授予登记完成的公告",
         "summary": "近60日相关公告（东方财富官方公告）",
         "url": "https://data.eastmoney.com/notices/detail/000933/AN202611101831589153.html",
